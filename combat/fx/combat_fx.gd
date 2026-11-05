@@ -24,9 +24,44 @@ static func play(parent: Node, sound: StringName, volume_db: float = 0.0,
 ## Spawns one invisible spark and synthesises all sounds so the first real
 ## impact doesn't hitch on shader compilation or audio generation.
 static func prewarm(parent: Node) -> void:
-	for sound: StringName in [&"deflect", &"block", &"hit", &"swing", &"warn", &"ring", &"release", &"choke"]:
+	for sound: StringName in [&"deflect", &"block", &"hit", &"swing", &"warn", &"ring", &"release", &"choke",
+			&"draw", &"sheathe", &"dagger", &"bow_draw", &"arrow", &"thrust_warn", &"toll", &"counter"]:
 		_stream(sound)
 	spark(parent, Vector3(0, -50, 0), Color(1, 1, 1, 0.01), 1.0)
+
+
+## A crescent slash flash: a flat arc of ribbon in front of the fighter.
+static func arc(parent: Node, xform: Transform3D, color: Color, radius: float, sweep_deg: float = 150.0) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var steps := 18
+	for i in steps:
+		var a0 := deg_to_rad(-sweep_deg * 0.5 + sweep_deg * i / steps)
+		var a1 := deg_to_rad(-sweep_deg * 0.5 + sweep_deg * (i + 1) / steps)
+		var w0 := 0.12 * sin(PI * float(i) / steps) + 0.01
+		var w1 := 0.12 * sin(PI * float(i + 1) / steps) + 0.01
+		var o0 := Vector3(sin(a0), 0, -cos(a0)) * radius
+		var o1 := Vector3(sin(a1), 0, -cos(a1)) * radius
+		var i0 := Vector3(sin(a0), 0, -cos(a0)) * (radius - w0)
+		var i1 := Vector3(sin(a1), 0, -cos(a1)) * (radius - w1)
+		for v in [o0, i0, o1, o1, i0, i1]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(v)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_color = color
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	mi.global_transform = xform
+	var tween := mi.create_tween().set_parallel()
+	tween.tween_property(mat, "albedo_color:a", 0.0, 0.22)
+	tween.tween_property(mi, "scale", Vector3.ONE * 1.12, 0.22)
+	tween.chain().tween_callback(mi.queue_free)
 
 
 static func spark(parent: Node, position: Vector3, color: Color, size: float) -> void:
@@ -75,6 +110,22 @@ static func _synth(sound: StringName) -> PackedFloat32Array:
 			return _release()
 		&"choke":
 			return _choke()
+		&"draw":
+			return _scrape(0.32, 900.0, 2600.0)
+		&"sheathe":
+			return _click()
+		&"dagger":
+			return _scrape(0.14, 1800.0, 3400.0)
+		&"bow_draw":
+			return _creak()
+		&"arrow":
+			return _thwip()
+		&"thrust_warn":
+			return _whistle()
+		&"toll":
+			return _great_bell()
+		&"counter":
+			return _counter()
 	push_error("CombatFx: unknown sound %s" % sound)
 	return PackedFloat32Array()
 
@@ -203,6 +254,132 @@ static func _choke() -> PackedFloat32Array:
 		lp += (randf_range(-1.0, 1.0) - lp) * 0.12
 		out[i] = (lp * 2.0 * exp(-60.0 * t) + sin(TAU * 330.0 * t) * 0.4 * exp(-45.0 * t)) * 0.6
 	return out
+
+
+## Steel sliding on the koiguchi: band noise sweeping up.
+static func _scrape(dur: float, f0: float, f1: float) -> PackedFloat32Array:
+	var n := int(RATE * dur)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var phase := 0.0
+	var lp := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var u := t / dur
+		phase += TAU * lerpf(f0, f1, u) / RATE
+		lp += (randf_range(-1.0, 1.0) - lp) * 0.5
+		var env := sin(PI * u) * (0.6 + 0.4 * u)
+		out[i] = (sin(phase) * 0.25 + lp * 0.35 * sin(phase * 0.5)) * env * 0.5
+	return out
+
+
+## Tsuba meeting the koiguchi.
+static func _click() -> PackedFloat32Array:
+	var n := int(RATE * 0.12)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		out[i] = (sin(TAU * 2400.0 * t) * exp(-80.0 * t) + sin(TAU * 600.0 * t) * exp(-40.0 * t) * 0.5) * 0.45
+	return out
+
+
+## Bow limbs and string under load: slow low groan.
+static func _creak() -> PackedFloat32Array:
+	var dur := 0.7
+	var n := int(RATE * dur)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var phase := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		phase += TAU * (90.0 + 25.0 * sin(t * 23.0)) / RATE
+		var grain := 1.0 if fposmod(t * 37.0, 1.0) < 0.3 else 0.4
+		out[i] = sin(phase) * grain * minf(t / 0.1, 1.0) * (1.0 - t / dur) * 0.35
+	return out
+
+
+## Release and flight.
+static func _thwip() -> PackedFloat32Array:
+	var n := int(RATE * 0.25)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var lp := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		lp += (randf_range(-1.0, 1.0) - lp) * 0.6
+		out[i] = (sin(TAU * 140.0 * t) * exp(-30.0 * t) * 0.6 + lp * exp(-14.0 * t) * 0.5) * 0.6
+	return out
+
+
+## Thrust tell: a thin rising whistle, unlike the grab's low warning.
+static func _whistle() -> PackedFloat32Array:
+	var dur := 0.35
+	var n := int(RATE * dur)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var phase := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		phase += TAU * lerpf(1200.0, 2600.0, t / dur) / RATE
+		out[i] = sin(phase) * sin(PI * t / dur) * 0.22
+	return out
+
+
+## The great bell: deep inharmonic partials, long decay.
+static func _great_bell() -> PackedFloat32Array:
+	var dur := 4.5
+	var n := int(RATE * dur)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var base := 98.0
+	var ratios := [0.5, 1.0, 1.19, 1.5, 2.0, 2.52, 3.0, 4.07]
+	var amps := [0.7, 1.0, 0.5, 0.45, 0.4, 0.25, 0.18, 0.1]
+	var decays := [0.35, 0.55, 0.9, 0.8, 1.1, 1.6, 2.0, 3.0]
+	for i in n:
+		var t := float(i) / RATE
+		var s := 0.0
+		for k in ratios.size():
+			s += amps[k] * sin(TAU * base * ratios[k] * t + k) * exp(-decays[k] * t)
+		s *= 1.0 + 0.15 * sin(TAU * 1.3 * t)  # slow beating
+		if t < 0.01:
+			s += randf_range(-1.0, 1.0) * 0.8
+		out[i] = s * 0.22
+	return out
+
+
+## Step-In counter: a hard, bright double ring.
+static func _counter() -> PackedFloat32Array:
+	var a := _bell()
+	var n := a.size()
+	for i in n:
+		var t := float(i) / RATE
+		a[i] = a[i] * 1.1 + sin(TAU * 1568.0 * t) * exp(-6.0 * t) * 0.18
+	return a
+
+
+## Seamless music loop: low drone, optionally with a taiko pulse.
+static func drone_loop(taiko: bool) -> AudioStreamWAV:
+	var dur := 4.0
+	var n := int(RATE * dur)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		# Integer cycles over 4 s keep the loop seamless (55, 82.5, 110 Hz).
+		var s := sin(TAU * 55.0 * t) * 0.5 + sin(TAU * 82.5 * t) * 0.25 + sin(TAU * 110.0 * t) * 0.12
+		s *= 0.75 + 0.25 * sin(TAU * 0.25 * t)
+		if taiko:
+			var beat := fposmod(t, 1.0)
+			var beat2 := fposmod(t - 0.375, 1.0)
+			s += sin(TAU * 62.0 * beat) * exp(-9.0 * beat) * 1.4
+			s += sin(TAU * 74.0 * beat2) * exp(-12.0 * beat2) * 0.8
+		out[i] = s * 0.22
+	var wav := _to_wav(out)
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = n
+	return wav
 
 
 static func _to_wav(samples: PackedFloat32Array) -> AudioStreamWAV:

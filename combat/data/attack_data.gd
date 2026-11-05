@@ -25,10 +25,33 @@ extends Resource
 ## Ignores guard entirely; only a dodge avoids it.
 @export var undeflectable: bool = false
 @export var is_grab: bool = false
+## A thrust: stepping in toward it during a dodge counters it (COUNTER).
+@export var is_thrust: bool = false
+## Only a perfect deflect stops it; a late guard is a clean hit.
+@export var perfect_only: bool = false
+## Wasurene's ringing strike: silences the defender's blade on HIT/BLOCK.
+@export var silences: bool = false
+## No hitbox (weapon switches, ritual steps, the shot itself is a projectile).
+@export var no_hit: bool = false
+
+@export_group("Special")
+## Landing this (HIT or BLOCK) restores the attacker's own posture by this much.
+@export var self_posture_restore: float = 0.0
+## Multiplies the blade's resonance bonus carried by this strike (Yoin x1 by default).
+@export var resonance_multiplier: float = 1.0
+## Scales the hitbox's forward reach.
+@export var reach: float = 1.0
+## > 0: fires a projectile at this speed (m/s) instead of using the hitbox.
+@export var projectile_speed: float = 0.0
+## Weapons this attack needs in hand (the Warden switches before it).
+@export var weapon_set: StringName = &"katana"
 
 @export_group("Placeholder visuals")
 ## 1 = right-to-left swing, -1 = left-to-right.
 @export var swing_direction: int = 1
+## Procedural pose family: swing, overhead, thrust, iai, stab_left, bow,
+## toll, bow_ritual, grab, none.
+@export var pose: StringName = &"swing"
 
 
 func total() -> float:

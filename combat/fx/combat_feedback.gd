@@ -39,5 +39,9 @@ func _on_resolved(hit: Hit, outcome: Guard.Outcome) -> void:
 			CombatFx.spark(scene_root, point, Color(0.85, 0.08, 0.08), 1.3)
 			CombatFx.play(fighter, &"hit")
 			Game.hit_stop(0.06)
+		Guard.Outcome.COUNTER:
+			CombatFx.spark(scene_root, point, Color(0.85, 0.93, 1.0), 2.4)
+			CombatFx.play(fighter, &"counter", 2.0)
+			Game.hit_stop(0.14)
 		Guard.Outcome.EVADE:
 			pass

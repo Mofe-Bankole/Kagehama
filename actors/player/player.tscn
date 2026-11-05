@@ -219,15 +219,16 @@ runner = NodePath("../AttackRunner")
 [node name="BladeFeedback" type="Node" parent="." node_paths=PackedStringArray("slot", "sword")]
 script = ExtResource("23_bladefx")
 slot = NodePath("../BladeSlot")
-sword = NodePath("../Visual/Akitsune/KatanaHand/Katana/Kaatna")
+sword = NodePath("../Visual/Akitsune/RightHand/Grip/Katana")
 
 [node name="Visual" type="Node3D" parent="."]
 
 [node name="Akitsune" parent="Visual" instance=ExtResource("24_akitsune")]
 
-[node name="CharacterAnimator" type="Node" parent="." node_paths=PackedStringArray("fighter", "anim_player", "pose", "fall_root")]
+[node name="CharacterAnimator" type="Node" parent="." node_paths=PackedStringArray("fighter", "anim_player", "pose", "fall_root", "carrier")]
 script = ExtResource("25_animator")
 fighter = NodePath("..")
 anim_player = NodePath("../Visual/Akitsune/AnimationPlayer")
 pose = NodePath("../Visual/Akitsune/Model/Samurai_metarig/GeneralSkeleton/CombatPose")
 fall_root = NodePath("../Visual")
+carrier = NodePath("../Visual/Akitsune/SwordCarrier")

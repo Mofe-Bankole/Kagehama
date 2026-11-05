@@ -36,8 +36,36 @@ func _initialize() -> void:
 		lib.add_animation(clip_name, anim)
 		print("  %-5s %.2f s, %d tracks" % [clip_name, anim.length, anim.get_track_count()])
 		scene.free()
+	# Combat stance: the idle's first frame held still (the idle itself looks
+	# around, which must never play under guard or in a fight).
+	lib.add_animation(&"stance", _hold_frame(lib.get_animation(&"idle"), 0.0))
+	var guard_walk := lib.get_animation(&"walk").duplicate(true) as Animation
+	lib.add_animation(&"guard_walk", guard_walk)
+	print("  stance (held frame), guard_walk")
 	print("build_akitsune_anims: ", error_string(ResourceSaver.save(lib, OUT)))
 	quit()
+
+
+func _hold_frame(source: Animation, time: float) -> Animation:
+	var anim := Animation.new()
+	anim.length = 0.5
+	anim.loop_mode = Animation.LOOP_LINEAR
+	for t in source.get_track_count():
+		var type := source.track_get_type(t)
+		var value: Variant
+		match type:
+			Animation.TYPE_ROTATION_3D:
+				value = source.rotation_track_interpolate(t, time)
+			Animation.TYPE_POSITION_3D:
+				value = source.position_track_interpolate(t, time)
+			Animation.TYPE_SCALE_3D:
+				value = source.scale_track_interpolate(t, time)
+			_:
+				continue
+		var nt := anim.add_track(type)
+		anim.track_set_path(nt, source.track_get_path(t))
+		anim.track_insert_key(nt, 0.0, value)
+	return anim
 
 
 ## Keeps the hips' vertical bob, removes forward/sideways travel.

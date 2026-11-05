@@ -14,4 +14,4 @@ func _init(p_attacker: Node3D, p_source_guard: Guard, p_attack: AttackData) -> v
 	source_guard = p_source_guard
 	attack = p_attack
 	if source_guard:
-		bonus_posture = source_guard.posture_bonus
+		bonus_posture = source_guard.posture_bonus * p_attack.resonance_multiplier

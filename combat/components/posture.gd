@@ -30,6 +30,12 @@ func add(amount: float) -> void:
 		broken.emit()
 
 
+## Regains composure (e.g. a landed Bell Strike). No effect while broken.
+func recover(amount: float) -> void:
+	if not is_broken:
+		value = maxf(value - amount, 0.0)
+
+
 func reset() -> void:
 	value = 0.0
 	is_broken = false

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/data/attack_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Kotae-giri - Answering Cut"
+startup = 0.2
+active = 0.12
+recovery = 0.45
+chain_from = 9.0
+cancel_from = 0.5
+damage = 20
+posture_damage = 16
+hit_stun = 0.5
+lunge_distance = 1.2
+pose = &"iai"
+undeflectable = true
+resonance_multiplier = 2.0
+reach = 1.8

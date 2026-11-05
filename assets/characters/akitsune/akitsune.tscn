@@ -4,16 +4,11 @@
 [ext_resource type="PackedScene" path="res://assets/characters/lowpo_samurai/samurai.fbx" id="2_model"]
 [ext_resource type="Texture2D" path="res://assets/characters/lowpo_samurai/texture/texture.png" id="3_tex"]
 [ext_resource type="AnimationLibrary" path="res://assets/characters/akitsune/akitsune_anims.tres" id="4_anims"]
-[ext_resource type="PackedScene" path="res://assets/characters/lowpo_samurai/katana.fbx" id="5_katana"]
 [ext_resource type="Script" path="res://assets/characters/combat_pose_modifier.gd" id="6_pose"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_saya"]
-albedo_color = Color(0.08, 0.07, 0.07, 1)
-roughness = 0.4
-
-[sub_resource type="BoxMesh" id="Mesh_saya"]
-material = SubResource("Mat_saya")
-size = Vector3(0.06, 0.95, 0.07)
+[ext_resource type="Script" path="res://assets/characters/weapon_mount.gd" id="7_mount"]
+[ext_resource type="Script" path="res://assets/characters/sword_carrier.gd" id="8_carrier"]
+[ext_resource type="ArrayMesh" path="res://assets/weapons/katana.tres" id="9_katana"]
+[ext_resource type="ArrayMesh" path="res://assets/weapons/katana_saya.tres" id="10_saya"]
 
 [node name="Akitsune" type="Node3D" node_paths=PackedStringArray("model")]
 transform = Transform3D(-0.84, 0, 0, 0, 0.84, 0, 0, 0, -0.84, 0, 0, 0)
@@ -23,6 +18,9 @@ palette = ExtResource("3_tex")
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
 
+[node name="CombatPose" type="SkeletonModifier3D" parent="Model/Samurai_metarig/GeneralSkeleton"]
+script = ExtResource("6_pose")
+
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 root_node = NodePath("../Model")
 libraries = {
@@ -30,21 +28,39 @@ libraries = {
 }
 autoplay = &"idle"
 
-[node name="KatanaHand" type="BoneAttachment3D" parent="."]
+[node name="RightHand" type="BoneAttachment3D" parent="."]
 bone_name = "RightHand"
 use_external_skeleton = true
 external_skeleton = NodePath("../Model/Samurai_metarig/GeneralSkeleton")
 
-[node name="Katana" parent="KatanaHand" instance=ExtResource("5_katana")]
+[node name="Grip" type="Node3D" parent="RightHand"]
+script = ExtResource("7_mount")
+offset = Vector3(-0.085, -0.01, 0.13)
+y_axis = Vector3(0, 0, 1)
+z_axis = Vector3(0, -1, 0)
 
-[node name="SayaHip" type="BoneAttachment3D" parent="."]
+[node name="Katana" type="MeshInstance3D" parent="RightHand/Grip"]
+mesh = ExtResource("9_katana")
+
+[node name="Hips" type="BoneAttachment3D" parent="."]
 bone_name = "Hips"
 use_external_skeleton = true
 external_skeleton = NodePath("../Model/Samurai_metarig/GeneralSkeleton")
 
-[node name="Saya" type="MeshInstance3D" parent="SayaHip"]
-transform = Transform3D(1, 0, 0, 0, 0.5, -0.866, 0, 0.866, 0.5, 0.2, 0, 0.1)
-mesh = SubResource("Mesh_saya")
+[node name="SayaMount" type="Node3D" parent="Hips"]
+script = ExtResource("7_mount")
+offset = Vector3(0.19, 0.1, 0.16)
+y_axis = Vector3(0.14, 0.18, -1.0)
+z_axis = Vector3(0, 1, 0)
 
-[node name="CombatPose" type="SkeletonModifier3D" parent="Model/Samurai_metarig/GeneralSkeleton"]
-script = ExtResource("6_pose")
+[node name="Saya" type="MeshInstance3D" parent="Hips/SayaMount"]
+mesh = ExtResource("10_saya")
+
+[node name="SheathSlot" type="Node3D" parent="Hips/SayaMount"]
+
+[node name="SwordCarrier" type="Node" parent="." node_paths=PackedStringArray("sword", "hand_mount", "saya_mount", "pose")]
+script = ExtResource("8_carrier")
+sword = NodePath("../RightHand/Grip/Katana")
+hand_mount = NodePath("../RightHand/Grip")
+saya_mount = NodePath("../Hips/SayaMount/SheathSlot")
+pose = NodePath("../Model/Samurai_metarig/GeneralSkeleton/CombatPose")

@@ -5,6 +5,9 @@ extends State
 
 func enter() -> void:
 	var player := actor as Player
+	if player.pending_attack:
+		_start_special(player)
+		return
 	var index := 0
 	if player.chain_index >= 0 and player.chain_index < player.light_chain.size() - 1 \
 			and player.clock - player.last_attack_end <= Player.CHAIN_GRACE:
@@ -27,6 +30,10 @@ func physics_update(delta: float) -> void:
 	if can_continue and runner.can_chain() and player.consume(&"attack"):
 		_start(player, player.chain_index + 1)
 		return
+	# Any light hit can be finished into a heavy technique.
+	if player.chain_index >= 0 and runner.can_chain() and player.queue_heavy():
+		_start_special(player)
+		return
 	if runner.can_cancel():
 		if player.consume(&"dodge"):
 			finished.emit(&"Dodge")
@@ -38,6 +45,17 @@ func exit() -> void:
 	var player := actor as Player
 	player.runner.cancel()
 	player.last_attack_end = player.clock
+
+
+func _start_special(player: Player) -> void:
+	var attack := player.pending_attack
+	player.pending_attack = null
+	var target := player.find_target()
+	if target:
+		player.face_point(target.global_position)
+	player.chain_index = -1
+	player.runner.start(attack)
+	CombatFx.play(player, &"swing", 0.0)
 
 
 func _start(player: Player, index: int) -> void:

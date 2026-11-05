@@ -3,7 +3,7 @@ extends Node
 ## The one hit resolver. Every hit on this fighter goes through resolve(),
 ## which decides DEFLECT, BLOCK, HIT or EVADE and applies the consequences.
 
-enum Outcome { HIT, BLOCK, DEFLECT, EVADE }
+enum Outcome { HIT, BLOCK, DEFLECT, EVADE, COUNTER }
 
 ## This fighter was attacked.
 signal resolved(hit: Hit, outcome: Outcome)
@@ -17,6 +17,8 @@ const SPAM_PRESSES := 2
 const SPAM_PERIOD := 1.0
 const DEFLECT_DEFENDER_POSTURE := 0.25
 const DEFLECT_ATTACKER_POSTURE := 0.5
+## Extra posture a Step-In counter deals on top of the thrust's own value.
+const COUNTER_POSTURE := 20.0
 
 @export var health: Health
 @export var posture: Posture
@@ -33,6 +35,8 @@ var posture_bonus: float = 0.0
 ## Scales HP and posture damage from clean hits (armour while an enemy attacks).
 var damage_scale: float = 1.0
 var invulnerable: bool = false
+## Set by the dodge while it moves toward the attacker: thrusts are countered.
+var step_in: bool = false
 var ai_can_guard: bool = false
 
 var _clock: float = 0.0
@@ -69,12 +73,18 @@ func resolve(hit: Hit) -> Outcome:
 	if health.is_dead:
 		return Outcome.EVADE
 	var outcome := Outcome.HIT
-	if invulnerable:
+	if invulnerable and step_in and hit.attack.is_thrust:
+		outcome = Outcome.COUNTER
+	elif invulnerable:
 		outcome = Outcome.EVADE
 	elif hit.attack.undeflectable or posture.is_broken:
 		outcome = Outcome.HIT
 	elif guarding:
-		outcome = Outcome.DEFLECT if _clock - _pressed_at <= deflect_window() else Outcome.BLOCK
+		var perfect := _clock - _pressed_at <= deflect_window()
+		if perfect:
+			outcome = Outcome.DEFLECT
+		else:
+			outcome = Outcome.HIT if hit.attack.perfect_only else Outcome.BLOCK
 	elif ai_can_guard:
 		var roll := randf()
 		if roll < ai_deflect_chance:
@@ -100,3 +110,9 @@ func _apply(hit: Hit, outcome: Outcome) -> void:
 			posture.add(pd * DEFLECT_DEFENDER_POSTURE)
 			if hit.source_guard:
 				hit.source_guard.posture.add(pd * DEFLECT_ATTACKER_POSTURE)
+		Outcome.COUNTER:
+			# Stepping into a thrust: the attacker eats its own momentum.
+			if hit.source_guard:
+				hit.source_guard.posture.add(pd + COUNTER_POSTURE)
+	if outcome in [Outcome.HIT, Outcome.BLOCK] and hit.attack.self_posture_restore > 0.0 and hit.source_guard:
+		hit.source_guard.posture.recover(hit.attack.self_posture_restore)

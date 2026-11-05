@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/data/attack_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Kanetsuki - Bell Strike"
+startup = 0.42
+active = 0.12
+recovery = 0.52
+chain_from = 9.0
+cancel_from = 0.75
+damage = 28
+posture_damage = 30
+hit_stun = 0.5
+lunge_distance = 0.9
+pose = &"overhead"
+self_posture_restore = 25.0

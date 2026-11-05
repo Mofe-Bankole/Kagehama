@@ -282,9 +282,13 @@ func _on_defended(_hit: Hit, outcome: Guard.Outcome) -> void:
 
 
 func _on_attack_resolved(_hit: Hit, outcome: Guard.Outcome) -> void:
+	if state != Mode.ATTACK:
+		return
+	if outcome == Guard.Outcome.COUNTER:
+		_end_pattern(Mode.RECOIL, data.recoil_time + 0.4)
 	# A deflected combo hit doesn't stop the form; deflecting the last one does.
-	if outcome == Guard.Outcome.DEFLECT and state == Mode.ATTACK \
-			and _step == _pattern.attacks.size() - 1:
+	elif outcome == Guard.Outcome.DEFLECT and _step == _pattern.attacks.size() - 1 \
+			and _pattern.attacks[_step].projectile_speed <= 0.0:
 		_end_pattern(Mode.RECOIL, data.recoil_time)
 
 

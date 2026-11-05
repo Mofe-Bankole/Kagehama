@@ -8,6 +8,8 @@ signal resonance_started(stored_posture: float)
 signal resonance_ended(reason: StringName)
 signal silenced_changed(silenced: bool)
 
+const SILENCE_TIME := 4.0
+
 @export var blade: BladeData
 @export var guard: Guard
 @export var runner: AttackRunner
@@ -49,6 +51,8 @@ func silence(duration: float) -> void:
 
 
 func _on_defended(hit: Hit, outcome: Guard.Outcome) -> void:
+	if hit.attack.silences and outcome in [Guard.Outcome.HIT, Guard.Outcome.BLOCK]:
+		silence(SILENCE_TIME)
 	if ability:
 		ability.on_defended(hit, outcome)
 

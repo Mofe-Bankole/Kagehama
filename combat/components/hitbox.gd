@@ -14,12 +14,27 @@ var active: bool = false
 
 var _attack: AttackData
 var _struck: Array[Area3D] = []
+var _box: BoxShape3D
+var _base_size: Vector3
+var _base_pos: Vector3
+
+
+func _ready() -> void:
+	var shape := get_child(0) as CollisionShape3D
+	if shape and shape.shape is BoxShape3D:
+		_box = shape.shape.duplicate() as BoxShape3D
+		shape.shape = _box
+		_base_size = _box.size
+	_base_pos = position
 
 
 func begin_swing(attack: AttackData) -> void:
 	_attack = attack
 	_struck.clear()
 	active = false
+	if _box:
+		_box.size = Vector3(_base_size.x, _base_size.y, _base_size.z * attack.reach)
+		position = _base_pos * Vector3(1, 1, attack.reach)
 
 
 func struck_count() -> int:

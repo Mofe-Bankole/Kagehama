@@ -18,6 +18,9 @@ func physics_update(delta: float) -> void:
 	if player.consume(&"attack"):
 		finished.emit(&"Attack")
 		return
+	if player.queue_heavy():
+		finished.emit(&"Attack")
+		return
 	var direction := player.get_move_direction()
 	player.move(direction, player.guard_walk_speed, delta)
 	var target := player.find_target()

@@ -7,6 +7,8 @@ enum Phase { NONE, STARTUP, ACTIVE, RECOVERY }
 
 ## The active window closed; connected is false for a whiff.
 signal swing_ended(connected: bool)
+## The active window opened (projectile attacks fire here).
+signal active_started(attack: AttackData)
 
 @export var hitbox: Hitbox
 
@@ -36,11 +38,13 @@ func update(delta: float) -> void:
 	time += delta
 	if phase == Phase.STARTUP and time >= attack.startup:
 		phase = Phase.ACTIVE
-		hitbox.active = true
+		hitbox.active = not attack.no_hit and attack.projectile_speed <= 0.0
+		active_started.emit(attack)
 	if phase == Phase.ACTIVE and time >= attack.startup + attack.active:
 		phase = Phase.RECOVERY
 		hitbox.active = false
-		swing_ended.emit(hitbox.struck_count() > 0)
+		if not attack.no_hit and attack.projectile_speed <= 0.0:
+			swing_ended.emit(hitbox.struck_count() > 0)
 	if phase == Phase.RECOVERY and time >= attack.total():
 		cancel()
 

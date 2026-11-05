@@ -1,28 +1,38 @@
 class_name CombatPoseModifier
 extends SkeletonModifier3D
-## Procedural combat poses layered over the locomotion clip, for actions that
-## have no Mixamo clip yet: sword-ready stance, attack swings driven by the
-## AttackRunner's phase (timing stays in AttackData), guard, hit flinch,
-## posture-broken slump. Placeholder until real clips arrive. Visual only:
-## it reads combat state, never writes it.
+## Procedural combat poses layered over the locomotion clip, standing in for
+## sword clips the project doesn't have yet. Each attack names a pose family
+## (AttackData.pose); the family's key poses are blended by the
+## AttackRunner's phase, so timing stays in AttackData. Visual only: reads
+## combat state, never writes it.
 ##
 ## Directions are in skeleton space (humanoid profile after import): the
-## character faces +Z, its right side is -X, up is +Y.
+## character faces +Z, its right side is -X, up is +Y. Arm poses are given
+## as target directions for upper arm and forearm, which is robust to
+## differences in bone roll between rigs.
 
 var runner: AttackRunner
 var guard: Guard
 var posture: Posture
 
-## 0..1 weights set by CharacterAnimator.
+## 0..1 weights set by CharacterAnimator / SwordCarrier / boss scripts.
 var ready_weight: float = 0.0
 var hit_weight: float = 0.0
-## Constant forward slump (the Corrupted Retainer's posture).
+var reach_hip: float = 0.0
+## Left hand joins the sword grip (false while it holds a dagger or bow).
+var two_handed: bool = true
+## Finale (Bell Warden): kneel, then hands to the abdomen, then bow forward.
+var kneel: float = 0.0
+var ritual: float = 0.0
+var bow_forward: float = 0.0
+## Constant forward slump (the Corrupted Retainer).
 @export var slump_deg: float = 0.0
+## Hips height drop when fully kneeling (skeleton units).
+@export var kneel_drop: float = 0.48
 
-const READY_UPPER := Vector3(-0.35, -0.75, 0.55)
-const READY_FORE := Vector3(0.15, -0.25, 1.0)
-const GUARD_UPPER := Vector3(-0.45, -0.2, 0.85)
-const GUARD_FORE := Vector3(1.0, 0.35, 0.25)
+# Key poses: [right upper, right fore, left upper, left fore] (null = keep).
+const READY := [Vector3(-0.35, -0.75, 0.55), Vector3(0.15, -0.25, 1.0)]
+const GUARD_POSE := [Vector3(-0.45, -0.2, 0.85), Vector3(1.0, 0.35, 0.25)]
 
 var _guard_w: float = 0.0
 var _swing_w: float = 0.0
@@ -38,61 +48,142 @@ func _process_modification() -> void:
 	_swing_w = move_toward(_swing_w, 1.0 if runner.is_running() else 0.0, delta * 14.0)
 	_broken_w = move_toward(_broken_w, 1.0 if posture.is_broken else 0.0, delta * 6.0)
 
-	var chest := sk.find_bone("Chest")
-	var head := sk.find_bone("Head")
-	# Torso: slump, broken posture, flinch, attack twist.
-	var pitch := deg_to_rad(slump_deg + 28.0 * _broken_w - 18.0 * hit_weight)
-	var twist := 0.0
-	var upper := READY_UPPER
-	var fore := READY_FORE
-	if runner.is_running():
-		var d := float(runner.attack.swing_direction)
-		var wind_upper := Vector3(-0.55 * d, 0.8, -0.15)
-		var wind_fore := Vector3(0.25 * d, 0.85, -0.45)
-		var end_upper := Vector3(0.45 * d, -0.35, 0.82)
-		var end_fore := Vector3(0.75 * d, -0.45, 0.5)
-		var t := runner.phase_progress()
-		match runner.phase:
-			AttackRunner.Phase.STARTUP:
-				var e := ease(t, 0.4)
-				upper = READY_UPPER.lerp(wind_upper, e)
-				fore = READY_FORE.lerp(wind_fore, e)
-				twist = lerpf(0.0, -0.5 * d, e)
-			AttackRunner.Phase.ACTIVE:
-				upper = wind_upper.lerp(end_upper, t)
-				fore = wind_fore.lerp(end_fore, t)
-				twist = lerpf(-0.5 * d, 0.6 * d, t)
-			AttackRunner.Phase.RECOVERY:
-				var e := ease(t, 2.0)
-				upper = end_upper.lerp(READY_UPPER, e)
-				fore = end_fore.lerp(READY_FORE, e)
-				twist = lerpf(0.6 * d, 0.0, e)
-	upper = upper.lerp(GUARD_UPPER, _guard_w * (1.0 - _swing_w))
-	fore = fore.lerp(GUARD_FORE, _guard_w * (1.0 - _swing_w))
+	var pose := _attack_pose()
+	var r_up: Vector3 = pose.r_up.lerp(GUARD_POSE[0], _guard_w * (1.0 - _swing_w))
+	var r_fore: Vector3 = pose.r_fore.lerp(GUARD_POSE[1], _guard_w * (1.0 - _swing_w))
 
+	# Torso.
+	var pitch: float = deg_to_rad(slump_deg + 28.0 * _broken_w - 18.0 * hit_weight) + float(pose.pitch) * _swing_w
+	pitch += deg_to_rad(40.0) * bow_forward
+	var chest := sk.find_bone("Chest")
 	if chest >= 0:
 		var g := sk.get_bone_global_pose(chest)
-		g.basis = Basis(Vector3.UP, twist * _swing_w) * Basis(Vector3.RIGHT, pitch) * g.basis
+		g.basis = Basis(Vector3.UP, float(pose.twist) * _swing_w) * Basis(Vector3.RIGHT, pitch) * g.basis
 		sk.set_bone_global_pose(chest, g)
-	if head >= 0 and _broken_w > 0.0:
+	var head := sk.find_bone("Head")
+	if head >= 0 and (_broken_w > 0.0 or bow_forward > 0.0):
 		var g := sk.get_bone_global_pose(head)
-		g.basis = Basis(Vector3.RIGHT, deg_to_rad(25.0) * _broken_w) * g.basis
+		g.basis = Basis(Vector3.RIGHT, deg_to_rad(25.0) * maxf(_broken_w, bow_forward)) * g.basis
 		sk.set_bone_global_pose(head, g)
+	if kneel > 0.0:
+		_kneel(sk, kneel)
 
-	var arm_w := maxf(ready_weight, maxf(_swing_w, _guard_w)) * (1.0 - _broken_w * 0.7)
-	if arm_w <= 0.001:
-		return
-	_aim(sk, "RightUpperArm", "RightLowerArm", upper, arm_w)
-	_aim(sk, "RightLowerArm", "RightHand", fore, arm_w)
-	# Left hand joins the grip.
+	# Arms.
+	var arm_w := maxf(ready_weight, maxf(_swing_w, _guard_w)) * (1.0 - _broken_w * 0.7) * (1.0 - ritual)
+	if arm_w > 0.001:
+		_aim(sk, "RightUpperArm", "RightLowerArm", r_up, arm_w)
+		_aim(sk, "RightLowerArm", "RightHand", r_fore, arm_w)
+		if (pose.l_up as Vector3) != Vector3.ZERO:
+			_aim(sk, "LeftUpperArm", "LeftLowerArm", pose.l_up, arm_w)
+			_aim(sk, "LeftLowerArm", "LeftHand", pose.l_fore, arm_w)
+		elif two_handed:
+			_join_grip(sk, arm_w * 0.85)
+	if reach_hip > 0.0:
+		_aim(sk, "RightUpperArm", "RightLowerArm", Vector3(0.3, -0.75, 0.45), reach_hip)
+		_aim(sk, "RightLowerArm", "RightHand", Vector3(0.85, -0.35, 0.05), reach_hip)
+	if ritual > 0.0:
+		# Both hands drawn in to the abdomen, holding the blade point-inward.
+		_aim(sk, "RightUpperArm", "RightLowerArm", Vector3(-0.25, -0.75, 0.6), ritual)
+		_aim(sk, "RightLowerArm", "RightHand", Vector3(0.75, 0.05, -0.2), ritual)
+		_aim(sk, "LeftUpperArm", "LeftLowerArm", Vector3(0.25, -0.75, 0.6), ritual)
+		_aim(sk, "LeftLowerArm", "LeftHand", Vector3(-0.75, 0.05, -0.2), ritual)
+
+
+## The current attack's pose, blended across startup -> active -> recovery.
+func _attack_pose() -> Dictionary:
+	var result := {"r_up": READY[0], "r_fore": READY[1], "l_up": Vector3.ZERO, "l_fore": Vector3.ZERO, "twist": 0.0, "pitch": 0.0}
+	if not runner.is_running():
+		return result
+	var a := runner.attack
+	var d := float(a.swing_direction)
+	# Each family: wind (end of startup) and strike (end of active).
+	var wind := {}
+	var strike := {}
+	match a.pose:
+		&"overhead":
+			wind = {"r_up": Vector3(-0.15, 0.95, -0.1), "r_fore": Vector3(0.0, 0.85, -0.5), "twist": 0.0, "pitch": -0.15}
+			strike = {"r_up": Vector3(-0.1, -0.35, 0.92), "r_fore": Vector3(0.0, -0.6, 0.8), "twist": 0.0, "pitch": 0.32}
+		&"thrust":
+			wind = {"r_up": Vector3(-0.45, -0.25, -0.6), "r_fore": Vector3(0.1, -0.05, 1.0), "twist": -0.45, "pitch": 0.0}
+			strike = {"r_up": Vector3(-0.12, 0.02, 1.0), "r_fore": Vector3(0.0, 0.0, 1.0), "twist": 0.25, "pitch": 0.25}
+		&"iai":
+			wind = {"r_up": Vector3(0.3, -0.75, 0.45), "r_fore": Vector3(0.85, -0.35, 0.05), "twist": 0.45, "pitch": 0.1}
+			strike = {"r_up": Vector3(-0.85, 0.05, 0.55), "r_fore": Vector3(-0.75, 0.05, 0.65), "twist": -0.55, "pitch": 0.15}
+		&"stab_left":
+			wind = {"l_up": Vector3(0.45, -0.4, -0.45), "l_fore": Vector3(0.15, -0.15, 1.0), "twist": 0.35, "pitch": 0.0}
+			strike = {"l_up": Vector3(0.12, 0.05, 1.0), "l_fore": Vector3(0.0, 0.02, 1.0), "twist": -0.3, "pitch": 0.2}
+		&"bow":
+			# Bow arm straight out; draw hand pulled back to the cheek.
+			wind = {"l_up": Vector3(0.12, 0.12, 1.0), "l_fore": Vector3(0.0, 0.1, 1.0), "r_up": Vector3(-0.55, 0.3, -0.55), "r_fore": Vector3(0.65, 0.3, 0.45), "twist": 0.6, "pitch": -0.05}
+			strike = {"l_up": Vector3(0.12, 0.12, 1.0), "l_fore": Vector3(0.0, 0.1, 1.0), "r_up": Vector3(-0.7, 0.25, -0.5), "r_fore": Vector3(-0.3, 0.2, -0.9), "twist": 0.6, "pitch": -0.05}
+		&"toll":
+			# Raise the right fist high, then strike the bell in the chest.
+			wind = {"r_up": Vector3(-0.35, 0.92, 0.1), "r_fore": Vector3(0.2, 0.9, 0.3), "twist": -0.25, "pitch": -0.2}
+			strike = {"r_up": Vector3(-0.35, -0.45, 0.55), "r_fore": Vector3(0.75, 0.45, 0.15), "twist": 0.1, "pitch": 0.25}
+		&"bow_ritual":
+			wind = {"r_up": Vector3(-0.15, -1.0, 0.1), "r_fore": Vector3(-0.05, -1.0, 0.25), "twist": 0.0, "pitch": 0.6}
+			strike = wind
+		&"grab":
+			wind = {"r_up": Vector3(-0.5, 0.1, 0.4), "r_fore": Vector3(-0.3, 0.1, 0.9), "l_up": Vector3(0.5, 0.1, 0.4), "l_fore": Vector3(0.3, 0.1, 0.9), "twist": 0.0, "pitch": -0.1}
+			strike = {"r_up": Vector3(-0.2, 0.0, 1.0), "r_fore": Vector3(0.25, 0.0, 1.0), "l_up": Vector3(0.2, 0.0, 1.0), "l_fore": Vector3(-0.25, 0.0, 1.0), "twist": 0.0, "pitch": 0.3}
+		&"none":
+			return result
+		_:  # swing
+			wind = {"r_up": Vector3(-0.55 * d, 0.8, -0.15), "r_fore": Vector3(0.25 * d, 0.85, -0.45), "twist": -0.5 * d, "pitch": 0.0}
+			strike = {"r_up": Vector3(0.45 * d, -0.35, 0.82), "r_fore": Vector3(0.75 * d, -0.45, 0.5), "twist": 0.6 * d, "pitch": 0.1}
+	var rest := result.duplicate()
+	var t := runner.phase_progress()
+	var from: Dictionary
+	var to: Dictionary
+	var w: float
+	match runner.phase:
+		AttackRunner.Phase.STARTUP:
+			from = rest
+			to = wind
+			w = ease(t, 0.4)
+		AttackRunner.Phase.ACTIVE:
+			from = wind
+			to = strike
+			w = t
+		_:
+			from = strike
+			to = rest
+			w = ease(t, 2.0)
+	for key in result:
+		var a0: Variant = from.get(key, rest[key])
+		var a1: Variant = to.get(key, rest[key])
+		if a0 is Vector3:
+			if a0 == Vector3.ZERO or a1 == Vector3.ZERO:
+				result[key] = a1 if w > 0.5 else a0
+			else:
+				result[key] = (a0 as Vector3).lerp(a1, w)
+		else:
+			result[key] = lerpf(a0, a1, w)
+	return result
+
+
+func _join_grip(sk: Skeleton3D, weight: float) -> void:
 	var rh := sk.find_bone("RightHand")
 	var lu := sk.find_bone("LeftUpperArm")
-	if rh >= 0 and lu >= 0:
-		var grip := sk.get_bone_global_pose(rh).origin
-		var to_grip := grip - sk.get_bone_global_pose(lu).origin
-		_aim(sk, "LeftUpperArm", "LeftLowerArm", to_grip + Vector3(0, -0.15, 0), arm_w * 0.85)
-		var lf := sk.find_bone("LeftLowerArm")
-		_aim(sk, "LeftLowerArm", "LeftHand", grip - sk.get_bone_global_pose(lf).origin, arm_w * 0.85)
+	var lf := sk.find_bone("LeftLowerArm")
+	if rh < 0 or lu < 0 or lf < 0:
+		return
+	var grip := sk.get_bone_global_pose(rh).origin
+	_aim(sk, "LeftUpperArm", "LeftLowerArm", grip - sk.get_bone_global_pose(lu).origin + Vector3(0, -0.15, 0), weight)
+	_aim(sk, "LeftLowerArm", "LeftHand", grip - sk.get_bone_global_pose(lf).origin, weight)
+
+
+## Seiza-like kneel: hips lowered, thighs forward, shins folded back.
+func _kneel(sk: Skeleton3D, w: float) -> void:
+	var hips := sk.find_bone("Hips")
+	if hips >= 0:
+		var g := sk.get_bone_global_pose(hips)
+		g.origin.y -= kneel_drop * w
+		sk.set_bone_global_pose(hips, g)
+	for side in ["Left", "Right"]:
+		var sx := 1.0 if side == "Left" else -1.0
+		_aim(sk, side + "UpperLeg", side + "LowerLeg", Vector3(0.12 * sx, -0.25, 1.0), w)
+		_aim(sk, side + "LowerLeg", side + "Foot", Vector3(0.05 * sx, -0.25, -1.0), w)
 
 
 ## Rotates a bone so the direction to its child points along dir.

@@ -15,7 +15,7 @@ func is_ringing() -> bool:
 
 
 func on_defended(hit: Hit, outcome: Guard.Outcome) -> void:
-	if outcome == Guard.Outcome.DEFLECT:
+	if outcome == Guard.Outcome.DEFLECT or outcome == Guard.Outcome.COUNTER:
 		if slot.silenced or hit.attack.posture_damage <= 0.0:
 			return
 		time_left = DURATION

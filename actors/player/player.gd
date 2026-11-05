@@ -33,6 +33,19 @@ const RECOIL_TIME := 0.45
 	preload("res://combat/data/player_light_3.tres"),
 ]
 @export var finisher_attack: AttackData = preload("res://combat/data/player_finisher.tres")
+@export_group("Techniques")
+## Heavy: committed overhead; landing it restores some of your own posture.
+@export var bell_strike: AttackData = preload("res://combat/data/player_bell_strike.tres")
+## Attack during or just after a dodge: a lunging gap-closer.
+@export var shadow_step: AttackData = preload("res://combat/data/player_shadow_step.tres")
+## Heavy while Yoin rings: iai cut that releases the ring at double bonus.
+@export var answering_cut: AttackData = preload("res://combat/data/player_answering_cut.tres")
+
+## A dodge's last moment and the attack that follows it become a Shadow Step.
+const SHADOW_STEP_GRACE := 0.2
+## A dodge toward an enemy within this cone (dot) and range is a Step-In.
+const STEP_IN_DOT := 0.6
+const STEP_IN_RANGE := 6.0
 
 ## Set by the gamepad sprint toggle (L3); cleared when the player stops.
 var sprint_latched: bool = false
@@ -43,6 +56,9 @@ var chain_index: int = -1
 var last_attack_end: float = -INF
 ## Remaining stagger time, read by the Stagger state.
 var stagger_remaining: float = 0.0
+## A technique queued for the Attack state (cleared when it starts).
+var pending_attack: AttackData
+var last_dodge_end: float = -INF
 
 var _buffered: StringName = &""
 var _was_down: Dictionary = {}
@@ -121,7 +137,7 @@ func get_state_name() -> StringName:
 ## Buffers each fresh press exactly once, whether the engine reports it as
 ## just_pressed or only as a pressed edge (and catches sub-frame taps).
 func _read_presses() -> void:
-	for action: StringName in [&"attack", &"dodge", &"guard"]:
+	for action: StringName in [&"attack", &"heavy_attack", &"dodge", &"guard"]:
 		var down := Input.is_action_pressed(action)
 		var was_down: bool = _was_down.get(action, false)
 		var fresh := (down or Input.is_action_just_pressed(action)) and not was_down
@@ -171,9 +187,25 @@ func pick_action_state() -> StringName:
 		return &"Dodge"
 	if has_buffered(&"guard") or Input.is_action_pressed(&"guard"):
 		return &"Guarding"
+	if queue_heavy():
+		return &"Attack"
 	if consume(&"attack"):
+		if clock - last_dodge_end <= SHADOW_STEP_GRACE:
+			pending_attack = shadow_step
 		return &"Attack"
 	return &""
+
+
+## Consumes a buffered heavy press and queues the right technique.
+func queue_heavy() -> bool:
+	if not consume(&"heavy_attack"):
+		return false
+	pending_attack = answering_cut if is_ringing() else bell_strike
+	return true
+
+
+func is_ringing() -> bool:
+	return blade_slot.ability != null and blade_slot.ability.posture_bonus() > 0.0
 
 
 # --- Targeting ----------------------------------------------------------------
@@ -206,6 +238,10 @@ func _on_defended(hit: Hit, outcome: Guard.Outcome) -> void:
 			camera_rig.shake(0.05)
 		Guard.Outcome.DEFLECT:
 			camera_rig.shake(0.08)
+		Guard.Outcome.COUNTER:
+			camera_rig.shake(0.16)
+			if get_state_name() == &"Dodge":
+				state_machine.transition_to(&"Idle")
 
 
 func _on_attack_resolved(_hit: Hit, outcome: Guard.Outcome) -> void:

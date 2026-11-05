@@ -170,7 +170,7 @@ func _on_defended(_hit: Hit, outcome: Guard.Outcome) -> void:
 
 
 func _on_attack_resolved(_hit: Hit, outcome: Guard.Outcome) -> void:
-	if outcome == Guard.Outcome.DEFLECT and state == Mode.ATTACK:
+	if outcome in [Guard.Outcome.DEFLECT, Guard.Outcome.COUNTER] and state == Mode.ATTACK:
 		runner.cancel()
 		state = Mode.RECOIL
 		_timer = recoil_time
