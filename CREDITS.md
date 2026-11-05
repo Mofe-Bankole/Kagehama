@@ -10,6 +10,7 @@ Third-party assets used in The Bell That Remembers. None are original to this pr
 | Japanese Village Nature, free sample v1.0: moss rock, stream module, sakura | SceneForge | as above | as above (`sceneforge_nature/LICENSE.txt`) | No | Stream, rocks |
 | JAPANESE SHRINE free sampler v1.0 (20 models) | "JAPANESE SHRINE" kit author | (name as on the download page; the zip doesn't include a URL) | Royalty-free asset licence v1.0 (`japanese_shrine/LICENSE.txt`): commercial use and modification allowed; no redistribution of source files; no AI training | No (appreciated: "JAPANESE SHRINE asset kit") | Shrine, torii, lanterns, bridge, stairs, trees, mikoshi |
 | Cormorant Garamond (variable font) | Christian Thalmann / Cormorant Project Authors | https://github.com/google/fonts/tree/main/ofl/cormorantgaramond | SIL Open Font License 1.1 (`ui/fonts/OFL-CormorantGaramond.txt`) | No (keep the licence with the font) | UI typeface |
+| Shippori Mincho SemiBold (subset) | Shippori Mincho Project Authors (FONTDASU) | https://github.com/google/fonts/tree/main/ofl/shipporimincho | SIL Open Font License 1.1 (`ui/fonts/OFL-ShipporiMincho.txt`); no Reserved Font Name | No | Japanese text (fallback and display) |
 | LOWPO: Samurai Pack, free tier | Standout 7 | https://standout7.itch.io/lowpo-samurai | CC0 1.0 | No | Akitsune and Corrupted Retainer models (see CHARACTER_ASSET_MANIFEST.md) |
 | Action Adventure Pack (idle, walk, run, roll clips) | Mixamo (Adobe) | https://www.mixamo.com | Mixamo terms: commercial use in projects; no redistribution of raw files | No | Locomotion and dodge animation |
 
@@ -20,6 +21,9 @@ Both environment packs state that their models were made with AI-assisted proced
 - **Kagehama grade:** each pack's palette and the shrine atlas were regraded (about 45% less saturation, about 14% darker, slight cool shift) into `assets/kagehama_grade/`. A post-import script (`kagehama_post_import.gd`) swaps them in. The shrine atlas was downscaled from 2048 to 1024. The original files are untouched.
 - **Maple and sakura** foliage is darkened at runtime (`world/nanashi/nanashi_village.gd`).
 - **Collision:** simple box and cylinder colliders were added in the village scene for shrine-kit models, which ship without collision. Bank collision is turned off for the stream modules under the bridge.
+
+- **Shippori Mincho** is subset to kana plus every CJK character in `docs/*.md` (215 glyphs, 142 KB, down from 8.7 MB) with fonttools `pyftsubset`. If new Japanese text renders as boxes, rebuild the subset with the missing characters.
+- **Corrupted Retainer palette** (`assets/characters/retainer/retainer_palette.png`) is a recolour of the LOWPO texture: reds to oxblood, gold to bronze, skin to ash.
 
 ## Original to this project
 

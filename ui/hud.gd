@@ -16,6 +16,7 @@ const INK := Color(0.02, 0.02, 0.03)
 const SERIF := preload("res://ui/fonts/ui_serif.tres")
 const SERIF_CAPS := preload("res://ui/fonts/ui_serif_caps.tres")
 const SERIF_LIGHT := preload("res://ui/fonts/ui_serif_light.tres")
+const MINCHO := preload("res://ui/fonts/ui_mincho.tres")
 
 # Posture colour ramp: calm pale gold -> strained orange -> breaking vermilion.
 const POSTURE_CALM := Color(0.86, 0.76, 0.5)
@@ -50,6 +51,7 @@ var _broken_label: Label
 var _status: Label
 var _fade: ColorRect
 var _ring: ResonanceRing
+var _ring_label: Label
 var _hint: Label
 var _hint_time: float = 0.0
 var _shown_hints: Dictionary = {}
@@ -84,6 +86,12 @@ func _ready() -> void:
 	_ring.position = Vector2(624, 610)
 	_ring.size = Vector2(32, 32)
 	add_child(_ring)
+	# The blade's name, shown while it rings.
+	_ring_label = _label("余韻", MINCHO, 18, RING_COLOR)
+	_ring_label.size = Vector2(120, 24)
+	_ring_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ring_label.modulate.a = 0.0
+	add_child(_ring_label)
 
 	# Enemy, top-centre.
 	_enemy_block = Control.new()
@@ -135,6 +143,7 @@ func _layout() -> void:
 	_broken_label.position = Vector2(0, vs.y - 88)
 	_broken_label.size.x = vs.x
 	_ring.position = Vector2(cx - 16, vs.y - 112)
+	_ring_label.position = Vector2(cx - 60, vs.y - 140)
 	_enemy_block.size.x = vs.x
 	_enemy_name.size.x = vs.x
 	_enemy_hp.position.x = cx - _enemy_hp.size.x * 0.5
@@ -167,6 +176,7 @@ func _process(delta: float) -> void:
 	var ringing := ability != null and ability.posture_bonus() > 0.0
 	_ring.amount = clampf(float(ability.get(&"time_left")) / 1.2, 0.0, 1.0) if ringing else 0.0
 	_ring.queue_redraw()
+	_ring_label.modulate.a = _ring.amount
 
 	_player_hp.set_values(player.health.hp, player.health.max_hp)
 	_player_hp.pulse = clampf(1.0 - player.health.hp / (player.health.max_hp * 0.3), 0.0, 1.0)

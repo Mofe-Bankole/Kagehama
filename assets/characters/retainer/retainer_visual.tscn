@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/characters/character_skin.gd" id="1_skin"]
+[ext_resource type="PackedScene" path="res://assets/characters/lowpo_samurai/samurai.fbx" id="2_model"]
+[ext_resource type="Texture2D" path="res://assets/characters/retainer/retainer_palette.png" id="3_tex"]
+[ext_resource type="AnimationLibrary" path="res://assets/characters/akitsune/akitsune_anims.tres" id="4_anims"]
+[ext_resource type="PackedScene" path="res://assets/characters/lowpo_samurai/katana.fbx" id="5_katana"]
+[ext_resource type="Script" path="res://assets/characters/combat_pose_modifier.gd" id="6_pose"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_pole"]
+albedo_color = Color(0.12, 0.09, 0.07, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_pole"]
+material = SubResource("Mat_pole")
+size = Vector3(0.04, 1.9, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="Mat_banner"]
+albedo_color = Color(0.58, 0.55, 0.5, 1)
+roughness = 1.0
+cull_mode = 2
+
+[sub_resource type="BoxMesh" id="Mesh_banner_a"]
+material = SubResource("Mat_banner")
+size = Vector3(0.012, 0.95, 0.15)
+
+[sub_resource type="BoxMesh" id="Mesh_banner_b"]
+material = SubResource("Mat_banner")
+size = Vector3(0.012, 0.7, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_banner_c"]
+material = SubResource("Mat_banner")
+size = Vector3(0.012, 0.5, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="Mat_cloth"]
+albedo_color = Color(0.07, 0.065, 0.06, 1)
+roughness = 1.0
+cull_mode = 2
+
+[sub_resource type="BoxMesh" id="Mesh_wrap"]
+material = SubResource("Mat_cloth")
+size = Vector3(0.3, 0.12, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_strip"]
+material = SubResource("Mat_cloth")
+size = Vector3(0.1, 0.55, 0.012)
+
+[node name="RetainerVisual" type="Node3D" node_paths=PackedStringArray("model")]
+transform = Transform3D(-0.87, 0, 0, 0, 0.87, 0, 0, 0, -0.87, 0, 0, 0)
+script = ExtResource("1_skin")
+model = NodePath("Model")
+palette = ExtResource("3_tex")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="CombatPose" type="SkeletonModifier3D" parent="Model/Samurai_metarig/GeneralSkeleton"]
+script = ExtResource("6_pose")
+slump_deg = 12.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model")
+libraries = {
+&"": ExtResource("4_anims")
+}
+autoplay = &"idle"
+
+[node name="KatanaHand" type="BoneAttachment3D" parent="."]
+bone_name = "RightHand"
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Samurai_metarig/GeneralSkeleton")
+
+[node name="Katana" parent="KatanaHand" instance=ExtResource("5_katana")]
+
+[node name="Back" type="BoneAttachment3D" parent="."]
+bone_name = "UpperChest"
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Samurai_metarig/GeneralSkeleton")
+
+[node name="Pole" type="MeshInstance3D" parent="Back"]
+transform = Transform3D(0.996, -0.087, 0, 0.087, 0.996, 0, 0, 0, 1, 0.05, 0.55, -0.2)
+mesh = SubResource("Mesh_pole")
+
+[node name="BannerA" type="MeshInstance3D" parent="Back"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.95, -0.2)
+mesh = SubResource("Mesh_banner_a")
+
+[node name="BannerB" type="MeshInstance3D" parent="Back"]
+transform = Transform3D(0.995, 0, 0.1, 0, 1, 0, -0.1, 0, 0.995, 0.09, 1.07, -0.06)
+mesh = SubResource("Mesh_banner_b")
+
+[node name="BannerC" type="MeshInstance3D" parent="Back"]
+transform = Transform3D(0.99, 0, -0.14, 0, 1, 0, 0.14, 0, 0.99, 0.08, 1.17, -0.34)
+mesh = SubResource("Mesh_banner_c")
+
+[node name="Face" type="BoneAttachment3D" parent="."]
+bone_name = "Head"
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Samurai_metarig/GeneralSkeleton")
+
+[node name="Wrap" type="MeshInstance3D" parent="Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.17)
+mesh = SubResource("Mesh_wrap")
+
+[node name="WrapTail" type="MeshInstance3D" parent="Face"]
+transform = Transform3D(1, 0, 0, 0, 0.94, -0.34, 0, 0.34, 0.94, 0.1, -0.05, -0.14)
+mesh = SubResource("Mesh_strip")
+
+[node name="Waist" type="BoneAttachment3D" parent="."]
+bone_name = "Hips"
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Samurai_metarig/GeneralSkeleton")
+
+[node name="StripA" type="MeshInstance3D" parent="Waist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, -0.32, 0.17)
+mesh = SubResource("Mesh_strip")
+
+[node name="StripB" type="MeshInstance3D" parent="Waist"]
+transform = Transform3D(0.98, 0, 0.17, 0, 1, 0, -0.17, 0, 0.98, 0.12, -0.38, 0.16)
+mesh = SubResource("Mesh_strip")
+
+[node name="StripC" type="MeshInstance3D" parent="Waist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, -0.3, -0.19)
+mesh = SubResource("Mesh_strip")

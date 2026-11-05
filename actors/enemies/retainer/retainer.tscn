@@ -2,6 +2,30 @@
 
 [ext_resource type="PackedScene" path="res://actors/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="Resource" path="res://actors/enemies/retainer/retainer.tres" id="2_data"]
+[ext_resource type="PackedScene" path="res://assets/characters/retainer/retainer_visual.tscn" id="3_visual"]
+[ext_resource type="Script" path="res://assets/characters/character_animator.gd" id="4_animator"]
 
 [node name="Retainer" instance=ExtResource("1_base")]
 data = ExtResource("2_data")
+
+[node name="Body" parent="Visual" index="0"]
+visible = false
+
+[node name="Shoulders" parent="Visual" index="1"]
+visible = false
+
+[node name="Hat" parent="Visual" index="2"]
+visible = false
+
+[node name="Sword" parent="Visual/SwordPivot" index="0"]
+visible = false
+
+[node name="RetainerVisual" parent="Visual" instance=ExtResource("3_visual")]
+
+[node name="CharacterAnimator" type="Node" parent="." node_paths=PackedStringArray("fighter", "anim_player", "pose", "fall_root")]
+script = ExtResource("4_animator")
+fighter = NodePath("..")
+anim_player = NodePath("../Visual/RetainerVisual/AnimationPlayer")
+pose = NodePath("../Visual/RetainerVisual/Model/Samurai_metarig/GeneralSkeleton/CombatPose")
+fall_root = NodePath("../Visual")
+animate_death = false

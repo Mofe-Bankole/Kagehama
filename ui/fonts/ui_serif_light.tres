@@ -1,8 +1,10 @@
 [gd_resource type="FontVariation" format=3]
 
 [ext_resource type="FontFile" path="res://ui/fonts/CormorantGaramond-Variable.ttf" id="1_3ayfu"]
+[ext_resource type="FontFile" path="res://ui/fonts/ShipporiMincho-SemiBold-Subset.ttf" id="2_voifw"]
 
 [resource]
+fallbacks = Array[Font]([ExtResource("2_voifw")])
 base_font = ExtResource("1_3ayfu")
 variation_opentype = {
 2003265652: 500

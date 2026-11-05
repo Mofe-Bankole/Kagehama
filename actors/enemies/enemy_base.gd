@@ -33,8 +33,8 @@ var _hit_memory: float = 0.0
 var _last_phase: AttackRunner.Phase = AttackRunner.Phase.NONE
 var _spawn: Transform3D
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
-var _body_mat: StandardMaterial3D
-var _sword_mat: StandardMaterial3D
+var _body_mats: Array[BaseMaterial3D] = []
+var _blade_mats: Array[BaseMaterial3D] = []
 var _flash: float = 0.0
 
 @onready var health: Health = $Health
@@ -42,8 +42,6 @@ var _flash: float = 0.0
 @onready var guard: Guard = $Guard
 @onready var runner: AttackRunner = $AttackRunner
 @onready var _visual: Node3D = $Visual
-@onready var _body: MeshInstance3D = $Visual/Body
-@onready var _sword: MeshInstance3D = $Visual/SwordPivot/Sword
 @onready var _prompt: Label3D = $FinisherPrompt
 @onready var _shape: CollisionShape3D = $CollisionShape3D
 @onready var _hurtbox: Hurtbox = $Hurtbox
@@ -59,8 +57,7 @@ func _ready() -> void:
 	posture.regen_rate = data.posture_regen_rate
 	guard.ai_deflect_chance = data.deflect_chance
 	guard.ai_block_chance = data.block_chance
-	_body_mat = _emissive_copy(_body)
-	_sword_mat = _emissive_copy(_sword)
+	_collect_tint_materials()
 	guard.resolved.connect(_on_defended)
 	guard.attack_resolved.connect(_on_attack_resolved)
 	posture.broken.connect(_on_posture_broken)
@@ -354,12 +351,21 @@ func _brake() -> void:
 	velocity.z = 0.0
 
 
-func _emissive_copy(mesh_instance: MeshInstance3D) -> StandardMaterial3D:
-	var mat := (mesh_instance.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
-	mat.emission_enabled = true
-	mat.emission = Color.BLACK
-	mesh_instance.material_override = mat
-	return mat
+## Telegraph tints go on whatever is visible under Visual: the capsule
+## placeholder, or a character model (blade meshes get the glint).
+func _collect_tint_materials() -> void:
+	for mi: MeshInstance3D in _visual.find_children("*", "MeshInstance3D", true, false):
+		if not mi.is_visible_in_tree() or mi.mesh == null:
+			continue
+		var source := mi.material_override if mi.material_override else mi.mesh.surface_get_material(0)
+		if not (source is BaseMaterial3D):
+			continue
+		var mat := (source as BaseMaterial3D).duplicate() as BaseMaterial3D
+		mat.emission_enabled = true
+		mat.emission = Color.BLACK
+		mi.material_override = mat
+		var is_blade := mi.name in [&"Sword", &"Kaatna"]
+		(_blade_mats if is_blade else _body_mats).append(mat)
 
 
 ## Wind-up tint (orange = deflect, red = grab), glint at the moment of
@@ -382,5 +388,7 @@ func _update_tint(delta: float) -> void:
 			blade = GLINT_COLOR * 1.5 if remaining <= GLINT_TIME else TELL_COLOR * (0.2 + 0.6 * t)
 	elif state == Mode.BROKEN:
 		body = Color(0.9, 0.75, 0.2) * 0.5
-	_body_mat.emission = body
-	_sword_mat.emission = blade
+	for mat in _body_mats:
+		mat.emission = body
+	for mat in _blade_mats:
+		mat.emission = blade
