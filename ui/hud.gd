@@ -1,14 +1,29 @@
 extends CanvasLayer
-## Combat HUD: player health and posture (bottom), nearest enemy (top).
+## Combat HUD. Player: name, health and posture (bottom). Enemy: name with
+## rules, health and posture (top), fading in when one is near or locked.
+## Yoin's ring, first-time canon hints, and the "Forgotten" death screen.
 ## Polls values each frame; it never changes combat state.
 
 const ENEMY_SHOW_RANGE := 15.0
 const RESONANCE_HINT := "Yoin rings after a perfect deflect. Strike while it rings."
 const SILENCED_HINT := "Yoin has been silenced. Your blade is still your own."
+const DEATH_TEXT := "Forgotten"
+const PLAYER_NAME := "AKITSUNE"
 const RING_COLOR := Color(0.72, 0.86, 1.0)
+const GILT := Color(0.8, 0.7, 0.5)
+const INK := Color(0.02, 0.02, 0.03)
+
+const SERIF := preload("res://ui/fonts/ui_serif.tres")
+const SERIF_CAPS := preload("res://ui/fonts/ui_serif_caps.tres")
+const SERIF_LIGHT := preload("res://ui/fonts/ui_serif_light.tres")
+
+# Posture colour ramp: calm pale gold -> strained orange -> breaking vermilion.
+const POSTURE_CALM := Color(0.86, 0.76, 0.5)
+const POSTURE_STRAIN := Color(0.96, 0.55, 0.18)
+const POSTURE_BREAK := Color(0.92, 0.2, 0.1)
 
 
-## Thin ring that fades with Yoin's resonance.
+## Thin double ring that drains with Yoin's resonance.
 class ResonanceRing extends Control:
 	var amount: float = 0.0
 
@@ -16,16 +31,22 @@ class ResonanceRing extends Control:
 		if amount <= 0.0:
 			return
 		var c := RING_COLOR
-		c.a = amount
-		draw_arc(size * 0.5, 13.0, 0.0, TAU, 40, c, 2.0, true)
-		draw_arc(size * 0.5, 13.0, -PI * 0.5, -PI * 0.5 + TAU * amount, 40, c, 3.0, true)
+		var center := size * 0.5
+		c.a = 0.35 * amount
+		draw_arc(center, 15.0, 0.0, TAU, 48, c, 1.0, true)
+		c.a = minf(1.0, amount * 1.4)
+		draw_arc(center, 11.0, -PI * 0.5, -PI * 0.5 + TAU * amount, 48, c, 2.5, true)
+		draw_circle(center, 2.0 * amount, c)
 
-var _player_hp: ProgressBar
-var _player_posture: ProgressBar
-var _enemy_box: Control
-var _enemy_hp: ProgressBar
-var _enemy_posture: ProgressBar
+
+var _player_hp: InkBar
+var _player_posture: InkBar
+var _player_block: Control
+var _enemy_block: Control
 var _enemy_name: Label
+var _enemy_hp: InkBar
+var _enemy_posture: InkBar
+var _broken_label: Label
 var _status: Label
 var _fade: ColorRect
 var _ring: ResonanceRing
@@ -33,72 +54,165 @@ var _hint: Label
 var _hint_time: float = 0.0
 var _shown_hints: Dictionary = {}
 var _bound_slot: BladeSlot
+var _bound_enemy: Node
+var _was_dead: bool = false
+var _layout_size: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
-	_player_hp = _bar(Color(0.75, 0.12, 0.12), Vector2(40, 670), Vector2(320, 14))
-	_player_posture = _bar(Color(0.95, 0.7, 0.2), Vector2(490, 640), Vector2(300, 8))
-	_enemy_box = Control.new()
-	add_child(_enemy_box)
-	_enemy_name = Label.new()
-	_enemy_name.position = Vector2(440, 14)
-	_enemy_name.add_theme_constant_override(&"outline_size", 4)
-	_enemy_name.add_theme_color_override(&"font_outline_color", Color.BLACK)
-	_enemy_box.add_child(_enemy_name)
-	_enemy_hp = _bar(Color(0.75, 0.12, 0.12), Vector2(440, 42), Vector2(400, 12), _enemy_box)
-	_enemy_posture = _bar(Color(0.95, 0.7, 0.2), Vector2(490, 60), Vector2(300, 8), _enemy_box)
+	# Player, bottom-left.
+	_player_block = Control.new()
+	_player_block.position = Vector2(44, 628)
+	add_child(_player_block)
+	var name_label := _label(PLAYER_NAME, SERIF_CAPS, 17, GILT)
+	name_label.position = Vector2(2, -4)
+	_player_block.add_child(name_label)
+	_player_hp = _bar(Vector2(0, 26), Vector2(300, 12), _player_block)
+	_player_hp.notches = 4
+
+	# Player posture, centred at the bottom.
+	_player_posture = _bar(Vector2(470, 664), Vector2(340, 8), self)
+	_posture_style(_player_posture)
+	_broken_label = _label("", SERIF, 20, POSTURE_BREAK)
+	_broken_label.position = Vector2(0, 634)
+	_broken_label.size = Vector2(1280, 26)
+	_broken_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_broken_label)
+
+	# Yoin ring, above the posture bar.
 	_ring = ResonanceRing.new()
-	_ring.position = Vector2(624, 596)
+	_ring.position = Vector2(624, 610)
 	_ring.size = Vector2(32, 32)
 	add_child(_ring)
-	_hint = Label.new()
+
+	# Enemy, top-centre.
+	_enemy_block = Control.new()
+	_enemy_block.position = Vector2(0, 18)
+	_enemy_block.size = Vector2(1280, 80)
+	_enemy_block.modulate.a = 0.0
+	_enemy_block.draw.connect(_draw_enemy_rules)
+	add_child(_enemy_block)
+	_enemy_name = _label("", SERIF_CAPS, 24, Color(0.9, 0.86, 0.78))
+	_enemy_name.size = Vector2(1280, 32)
+	_enemy_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_enemy_block.add_child(_enemy_name)
+	_enemy_hp = _bar(Vector2(440, 40), Vector2(400, 9), _enemy_block)
+	_enemy_hp.notches = 4
+	_enemy_posture = _bar(Vector2(500, 60), Vector2(280, 7), _enemy_block)
+	_posture_style(_enemy_posture)
+
+	# First-time hints.
+	_hint = _label("", SERIF_LIGHT, 22, RING_COLOR)
 	_hint.position = Vector2(0, 560)
 	_hint.size = Vector2(1280, 30)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.add_theme_constant_override(&"outline_size", 6)
-	_hint.add_theme_color_override(&"font_outline_color", Color.BLACK)
-	_hint.add_theme_color_override(&"font_color", RING_COLOR)
 	add_child(_hint)
+
+	# Death: fade to black, then the word.
 	_fade = ColorRect.new()
 	_fade.color = Color(0, 0, 0, 0)
 	_fade.size = Vector2(1280, 720)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fade)
-	_status = Label.new()
+	_status = _label(DEATH_TEXT, SERIF_CAPS, 64, Color(0.82, 0.78, 0.7))
 	_status.position = Vector2(0, 300)
-	_status.size = Vector2(1280, 60)
+	_status.size = Vector2(1280, 90)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status.add_theme_font_size_override(&"font_size", 32)
-	_status.add_theme_constant_override(&"outline_size", 8)
-	_status.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_status.modulate.a = 0.0
 	add_child(_status)
 
 
+## Positions everything from the visible area, so the HUD stays centred
+## whatever the window's aspect ratio (stretch mode is "expand").
+func _layout() -> void:
+	var vs := get_viewport().get_visible_rect().size
+	if vs == _layout_size:
+		return
+	_layout_size = vs
+	var cx := vs.x * 0.5
+	_player_block.position = Vector2(44, vs.y - 92)
+	_player_posture.position = Vector2(cx - _player_posture.size.x * 0.5, vs.y - 56)
+	_broken_label.position = Vector2(0, vs.y - 88)
+	_broken_label.size.x = vs.x
+	_ring.position = Vector2(cx - 16, vs.y - 112)
+	_enemy_block.size.x = vs.x
+	_enemy_name.size.x = vs.x
+	_enemy_hp.position.x = cx - _enemy_hp.size.x * 0.5
+	_enemy_posture.position.x = cx - _enemy_posture.size.x * 0.5
+	_enemy_block.queue_redraw()
+	_hint.position = Vector2(0, vs.y - 168)
+	_hint.size.x = vs.x
+	_fade.size = vs
+	_status.position = Vector2(0, vs.y * 0.5 - 60)
+	_status.size.x = vs.x
+
+
 func _process(delta: float) -> void:
-	var player := get_tree().get_first_node_in_group(&"player") as Player
-	var dead := player != null and player.health.is_dead
-	_fade.color.a = move_toward(_fade.color.a, 0.8 if dead else 0.0, delta * (0.8 if dead else 2.5))
+	_layout()
 	_hint_time = maxf(_hint_time - delta, 0.0)
 	_hint.modulate.a = clampf(_hint_time, 0.0, 1.0)
-	if player:
-		_bind_blade(player.blade_slot)
-		var ability := player.blade_slot.ability
-		var ringing := ability != null and ability.posture_bonus() > 0.0
-		_ring.amount = clampf(float(ability.get(&"time_left")) / 1.2, 0.0, 1.0) if ringing else 0.0
-		_ring.queue_redraw()
-		_set_bar(_player_hp, player.health.hp, player.health.max_hp)
-		_set_bar(_player_posture, player.posture.value, player.posture.max_posture)
-		_status.text = "You died" if player.health.is_dead \
-				else ("Posture broken" if player.posture.is_broken else "")
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	if player == null:
+		return
+	var dead := player.health.is_dead
+	_fade.color.a = move_toward(_fade.color.a, 0.85 if dead else 0.0, delta * (1.1 if dead else 2.5))
+	_status.modulate.a = move_toward(_status.modulate.a, 1.0 if dead and _fade.color.a > 0.35 else 0.0, delta * (1.6 if dead else 3.0))
+	if _was_dead and not dead:
+		_player_hp.snap()
+		_player_posture.snap()
+	_was_dead = dead
+
+	_bind_blade(player.blade_slot)
+	var ability := player.blade_slot.ability
+	var ringing := ability != null and ability.posture_bonus() > 0.0
+	_ring.amount = clampf(float(ability.get(&"time_left")) / 1.2, 0.0, 1.0) if ringing else 0.0
+	_ring.queue_redraw()
+
+	_player_hp.set_values(player.health.hp, player.health.max_hp)
+	_player_hp.pulse = clampf(1.0 - player.health.hp / (player.health.max_hp * 0.3), 0.0, 1.0)
+	_update_posture(_player_posture, player.posture)
+	_broken_label.text = "Posture broken" if player.posture.is_broken else ""
+	_player_block.modulate.a = move_toward(_player_block.modulate.a, 0.0 if dead else 1.0, delta * 3.0)
+
 	var enemy := _nearest_enemy(player)
-	_enemy_box.visible = enemy != null
+	_enemy_block.modulate.a = move_toward(_enemy_block.modulate.a, 1.0 if enemy else 0.0, delta * 3.0)
 	if enemy:
+		if enemy != _bound_enemy:
+			_bound_enemy = enemy
+			var display_name: Variant = enemy.get(&"display_name")
+			_enemy_name.text = str(display_name).to_upper() if display_name else String(enemy.name).to_upper()
+			_enemy_block.queue_redraw()
 		var health := enemy.get_node(^"Health") as Health
 		var posture := enemy.get_node(^"Posture") as Posture
-		_set_bar(_enemy_hp, health.hp, health.max_hp)
-		_set_bar(_enemy_posture, posture.value, posture.max_posture)
-		var display_name: Variant = enemy.get(&"display_name")
-		_enemy_name.text = str(display_name) if display_name else String(enemy.name)
+		_enemy_hp.set_values(health.hp, health.max_hp)
+		_update_posture(_enemy_posture, posture)
+
+
+func _update_posture(bar: InkBar, posture: Posture) -> void:
+	var ratio := posture.value / maxf(posture.max_posture, 0.001)
+	bar.set_values(posture.value, posture.max_posture)
+	var col := POSTURE_CALM.lerp(POSTURE_STRAIN, clampf(ratio / 0.7, 0.0, 1.0))
+	if ratio > 0.7:
+		col = POSTURE_STRAIN.lerp(POSTURE_BREAK, clampf((ratio - 0.7) / 0.3, 0.0, 1.0))
+	bar.fill_color = col.darkened(0.25)
+	bar.fill_light = col
+	bar.pulse = 1.0 if posture.is_broken else clampf((ratio - 0.8) / 0.2, 0.0, 1.0)
+
+
+## Thin gilt rules either side of the enemy's name, with a small diamond.
+func _draw_enemy_rules() -> void:
+	if _enemy_name.text.is_empty():
+		return
+	var text_w := SERIF_CAPS.get_string_size(_enemy_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	var y := 17.0
+	var cx := _enemy_block.size.x * 0.5
+	var half := text_w * 0.5 + 18.0
+	var c := Color(GILT, 0.6)
+	_enemy_block.draw_line(Vector2(cx - half - 140, y), Vector2(cx - half, y), c, 1.0, true)
+	_enemy_block.draw_line(Vector2(cx + half, y), Vector2(cx + half + 140, y), c, 1.0, true)
+	for sx: float in [-1.0, 1.0]:
+		var p := Vector2(cx + sx * (half + 4), y)
+		_enemy_block.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -3), p + Vector2(3, 0), p + Vector2(0, 3), p + Vector2(-3, 0)]), GILT)
 
 
 func _bind_blade(slot: BladeSlot) -> void:
@@ -119,9 +233,7 @@ func _show_hint_once(text: String) -> void:
 	_hint_time = 4.0
 
 
-func _nearest_enemy(player: Node3D) -> Node3D:
-	if player == null:
-		return null
+func _nearest_enemy(player: Player) -> Node3D:
 	if player.lock_on.target:
 		return player.lock_on.target
 	var best: Node3D = null
@@ -137,22 +249,31 @@ func _nearest_enemy(player: Node3D) -> Node3D:
 	return best
 
 
-func _set_bar(bar: ProgressBar, value: float, max_value: float) -> void:
-	bar.max_value = max_value
-	bar.value = value
+func _posture_style(bar: InkBar) -> void:
+	bar.centered = true
+	bar.trail_color = Color(1.0, 0.95, 0.85, 0.5)
+	bar.value = 0.0
+	bar.snap()
 
 
-func _bar(color: Color, pos: Vector2, size: Vector2, parent: Node = self) -> ProgressBar:
-	var bar := ProgressBar.new()
-	bar.show_percentage = false
+func _bar(pos: Vector2, bar_size: Vector2, parent: Node) -> InkBar:
+	var bar := InkBar.new()
 	bar.position = pos
-	bar.size = size
-	bar.custom_minimum_size = size
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = color
-	var background := StyleBoxFlat.new()
-	background.bg_color = Color(0, 0, 0, 0.55)
-	bar.add_theme_stylebox_override(&"fill", fill)
-	bar.add_theme_stylebox_override(&"background", background)
+	bar.size = bar_size
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(bar)
 	return bar
+
+
+func _label(text: String, font: Font, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_override(&"font", font)
+	label.add_theme_font_size_override(&"font_size", font_size)
+	label.add_theme_color_override(&"font_color", color)
+	label.add_theme_color_override(&"font_outline_color", Color(INK, 0.85))
+	label.add_theme_constant_override(&"outline_size", 5)
+	label.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.5))
+	label.add_theme_constant_override(&"shadow_offset_y", 2)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label

@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://ui/debug_overlay.gd" id="1_overlay"]
 
+[sub_resource type="SystemFont" id="Mono"]
+font_names = PackedStringArray("Monospace", "DejaVu Sans Mono", "Consolas")
+
 [node name="DebugOverlay" type="CanvasLayer"]
 process_mode = 3
 layer = 100
@@ -15,4 +18,5 @@ offset_bottom = 220.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 16
+theme_override_fonts/font = SubResource("Mono")
+theme_override_font_sizes/font_size = 14
