@@ -57,6 +57,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 @onready var posture: Posture = $Posture
 @onready var guard: Guard = $Guard
 @onready var runner: AttackRunner = $AttackRunner
+@onready var lock_on: LockOn = $LockOn
 
 
 func _ready() -> void:
@@ -162,8 +163,10 @@ func pick_action_state() -> StringName:
 
 # --- Targeting ----------------------------------------------------------------
 
-## Nearest living enemy within SOFT_TARGET_RANGE (lock-on replaces this in M1).
+## The locked target if any, else the nearest living enemy within SOFT_TARGET_RANGE.
 func find_target() -> Node3D:
+	if lock_on.target:
+		return lock_on.target
 	var best: Node3D = null
 	var best_dist := SOFT_TARGET_RANGE
 	for node in get_tree().get_nodes_in_group(&"enemy"):
@@ -215,8 +218,22 @@ func _on_died() -> void:
 	state_machine.transition_to(&"Dead")
 
 
+## True while locked on and not sprinting: face the target and strafe.
+func is_strafing() -> bool:
+	return lock_on.target != null and not (sprint_latched or Input.is_action_pressed(&"sprint"))
+
+
+## Turns smoothly toward a world point.
+func face_toward(point: Vector3, delta: float) -> void:
+	var dir := point - global_position
+	dir.y = 0.0
+	if dir.length_squared() > 0.0001:
+		face(dir.normalized(), delta)
+
+
 ## Placeholder death loop until checkpoints exist (M3).
 func respawn() -> void:
+	lock_on.release()
 	health.reset()
 	posture.reset()
 	global_position = _spawn

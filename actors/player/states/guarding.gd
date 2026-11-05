@@ -22,9 +22,7 @@ func physics_update(delta: float) -> void:
 	player.move(direction, player.guard_walk_speed, delta)
 	var target := player.find_target()
 	if target:
-		var to_target := target.global_position - player.global_position
-		to_target.y = 0.0
-		player.face(to_target.normalized(), delta)
+		player.face_toward(target.global_position, delta)
 	elif direction != Vector3.ZERO:
 		player.face(direction, delta)
 

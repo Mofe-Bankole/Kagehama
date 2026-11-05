@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://combat/components/hurtbox.gd" id="17_hurtbox"]
 [ext_resource type="Script" path="res://combat/fx/combat_feedback.gd" id="18_feedback"]
 [ext_resource type="Script" path="res://combat/fx/sword_pose.gd" id="19_pose"]
+[ext_resource type="Script" path="res://actors/player/lock_on.gd" id="20_lock"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.4
@@ -59,6 +60,19 @@ size = Vector3(1.6, 1.2, 1.4)
 [sub_resource type="CapsuleShape3D" id="Shape_hurtbox"]
 radius = 0.45
 height = 1.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_marker"]
+no_depth_test = true
+shading_mode = 0
+albedo_color = Color(1, 0.92, 0.75, 1)
+render_priority = 10
+
+[sub_resource type="SphereMesh" id="Mesh_marker"]
+material = SubResource("Mat_marker")
+radius = 0.07
+height = 0.14
+radial_segments = 8
+rings = 4
 
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 collision_layer = 2
@@ -177,3 +191,14 @@ margin = 0.05
 [node name="Camera3D" type="Camera3D" parent="CameraRig/Yaw/Pitch/SpringArm3D"]
 current = true
 fov = 70.0
+
+[node name="LockOn" type="Node" parent="." node_paths=PackedStringArray("player", "camera_rig", "marker")]
+script = ExtResource("20_lock")
+player = NodePath("..")
+camera_rig = NodePath("../CameraRig")
+marker = NodePath("Marker")
+
+[node name="Marker" type="MeshInstance3D" parent="LockOn"]
+top_level = true
+cast_shadow = 0
+mesh = SubResource("Mesh_marker")

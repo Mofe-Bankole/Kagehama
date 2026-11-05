@@ -11,6 +11,7 @@ const STAGGER_TIME := 0.25
 const TELL_SLASH := Color(1.0, 0.6, 0.15)
 const TELL_GRAB := Color(1.0, 0.0, 0.0)
 
+@export var display_name: String = "Training Opponent"
 @export var slash: AttackData = preload("res://combat/data/enemy_slash.tres")
 @export var grab: AttackData = preload("res://combat/data/enemy_grab.tres")
 @export var attack_interval: float = 2.0

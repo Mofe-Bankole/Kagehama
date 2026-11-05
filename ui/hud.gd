@@ -9,6 +9,7 @@ var _player_posture: ProgressBar
 var _enemy_box: Control
 var _enemy_hp: ProgressBar
 var _enemy_posture: ProgressBar
+var _enemy_name: Label
 var _status: Label
 
 
@@ -17,12 +18,11 @@ func _ready() -> void:
 	_player_posture = _bar(Color(0.95, 0.7, 0.2), Vector2(490, 640), Vector2(300, 8))
 	_enemy_box = Control.new()
 	add_child(_enemy_box)
-	var name_label := Label.new()
-	name_label.text = "Training Opponent"
-	name_label.position = Vector2(440, 14)
-	name_label.add_theme_constant_override(&"outline_size", 4)
-	name_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
-	_enemy_box.add_child(name_label)
+	_enemy_name = Label.new()
+	_enemy_name.position = Vector2(440, 14)
+	_enemy_name.add_theme_constant_override(&"outline_size", 4)
+	_enemy_name.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_enemy_box.add_child(_enemy_name)
 	_enemy_hp = _bar(Color(0.75, 0.12, 0.12), Vector2(440, 42), Vector2(400, 12), _enemy_box)
 	_enemy_posture = _bar(Color(0.95, 0.7, 0.2), Vector2(490, 60), Vector2(300, 8), _enemy_box)
 	_status = Label.new()
@@ -49,11 +49,15 @@ func _process(_delta: float) -> void:
 		var posture := enemy.get_node(^"Posture") as Posture
 		_set_bar(_enemy_hp, health.hp, health.max_hp)
 		_set_bar(_enemy_posture, posture.value, posture.max_posture)
+		var display_name: Variant = enemy.get(&"display_name")
+		_enemy_name.text = str(display_name) if display_name else String(enemy.name)
 
 
 func _nearest_enemy(player: Node3D) -> Node3D:
 	if player == null:
 		return null
+	if player.lock_on.target:
+		return player.lock_on.target
 	var best: Node3D = null
 	var best_dist := ENEMY_SHOW_RANGE
 	for node in get_tree().get_nodes_in_group(&"enemy"):
