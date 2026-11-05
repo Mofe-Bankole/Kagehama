@@ -100,6 +100,20 @@ func face(direction: Vector3, delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, target_yaw, 1.0 - exp(-turn_speed * delta))
 
 
+const _ANIM_STATES := {&"Idle": &"idle", &"Move": &"move", &"Attack": &"attack", &"Guarding": &"guard",
+		&"Dodge": &"dodge", &"Stagger": &"hit", &"Broken": &"broken", &"Dead": &"dead"}
+
+
+## For the character animator (read-only view of gameplay state).
+func get_anim_state() -> StringName:
+	return _ANIM_STATES.get(get_state_name(), &"idle")
+
+
+## Sword-ready stance: locked on, an enemy close, or mid-exchange.
+func is_combat_ready() -> bool:
+	return lock_on.target != null or get_anim_state() in [&"attack", &"guard", &"hit"] or find_target() != null
+
+
 func get_state_name() -> StringName:
 	return state_machine.current.name if state_machine.current else &""
 

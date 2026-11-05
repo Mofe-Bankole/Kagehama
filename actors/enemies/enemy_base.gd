@@ -128,6 +128,24 @@ func is_finishable() -> bool:
 	return state == Mode.BROKEN
 
 
+## For the character animator (read-only view of gameplay state).
+func get_anim_state() -> StringName:
+	match state:
+		Mode.DEAD:
+			return &"dead"
+		Mode.BROKEN:
+			return &"broken"
+		Mode.ATTACK:
+			return &"attack"
+		Mode.RECOIL, Mode.STAGGER:
+			return &"hit"
+	return &"move"
+
+
+func is_combat_ready() -> bool:
+	return state != Mode.IDLE and state != Mode.DEAD
+
+
 func get_debug_text() -> String:
 	var step := ""
 	if _pattern and state == Mode.ATTACK:

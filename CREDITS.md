@@ -10,7 +10,8 @@ Third-party assets used in The Bell That Remembers. None are original to this pr
 | Japanese Village Nature, free sample v1.0: moss rock, stream module, sakura | SceneForge | as above | as above (`sceneforge_nature/LICENSE.txt`) | No | Stream, rocks |
 | JAPANESE SHRINE free sampler v1.0 (20 models) | "JAPANESE SHRINE" kit author | (name as on the download page; the zip doesn't include a URL) | Royalty-free asset licence v1.0 (`japanese_shrine/LICENSE.txt`): commercial use and modification allowed; no redistribution of source files; no AI training | No (appreciated: "JAPANESE SHRINE asset kit") | Shrine, torii, lanterns, bridge, stairs, trees, mikoshi |
 | Cormorant Garamond (variable font) | Christian Thalmann / Cormorant Project Authors | https://github.com/google/fonts/tree/main/ofl/cormorantgaramond | SIL Open Font License 1.1 (`ui/fonts/OFL-CormorantGaramond.txt`) | No (keep the licence with the font) | UI typeface |
-| LOWPO: Samurai Pack, free tier | Standout 7 | https://standout7.itch.io/lowpo-samurai | CC0 1.0 | No | Character work (see CHARACTER_ASSET_MANIFEST.md) |
+| LOWPO: Samurai Pack, free tier | Standout 7 | https://standout7.itch.io/lowpo-samurai | CC0 1.0 | No | Akitsune and Corrupted Retainer models (see CHARACTER_ASSET_MANIFEST.md) |
+| Action Adventure Pack (idle, walk, run, roll clips) | Mixamo (Adobe) | https://www.mixamo.com | Mixamo terms: commercial use in projects; no redistribution of raw files | No | Locomotion and dodge animation |
 
 Both environment packs state that their models were made with AI-assisted procedural modelling. Check the competition rules if they restrict AI-assisted content.
 
