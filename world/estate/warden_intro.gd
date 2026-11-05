@@ -5,7 +5,9 @@ extends Node
 ## before the Warden is seen, the Warden beneath the bell "not turning".
 ## E / gamepad A skips to the end state (both blades drawn, AI started).
 
-const SKIP_HINT := "E  /  A   skip"
+const SKIP_HINT := "Hold  E  /  A  to skip"
+## Seconds the skip button must be held (a tap never skips).
+const SKIP_HOLD := 0.8
 
 @export var warden: BellWarden
 @export var player: Player
@@ -20,6 +22,7 @@ var playing: bool = false
 var _seq: int = 0
 var _cam_tween: Tween
 var _bell_tween: Tween
+var _skip_held: float = 0.0
 
 
 func _ready() -> void:
@@ -28,9 +31,13 @@ func _ready() -> void:
 	play.call_deferred()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if playing and event.is_action_pressed(&"interact"):
-		get_viewport().set_input_as_handled()
+func _process(delta: float) -> void:
+	if not playing:
+		_skip_held = 0.0
+		return
+	_skip_held = _skip_held + delta if Input.is_action_pressed(&"interact") else 0.0
+	if _skip_held >= SKIP_HOLD:
+		_skip_held = 0.0
 		skip()
 
 
@@ -90,8 +97,12 @@ func play() -> void:
 	_shot_world(low, warden.global_position + face_player.basis * Vector3(0.7, 1.75, -2.2), warden.global_position + Vector3.UP * 1.0, 2.4, 40.0)
 	await _wait(1.7)
 	if id != _seq: return
+	# Close on Wasurene at his hip, following the blade as it comes out.
+	_track_shot(face_player.basis * Vector3(-0.55, 1.05, -0.85), face_player.basis * Vector3(-0.4, 1.3, -1.05), warden.arms.wasurene, 1.6, 30.0)
+	await _wait(0.35)
+	if id != _seq: return
 	warden.arms.set_weapons(&"katana")
-	await _wait(0.7)
+	await _wait(1.25)
 	if id != _seq: return
 
 	# 6. His claim.
@@ -174,6 +185,18 @@ func _shot_world(from: Vector3, to: Vector3, look: Vector3, time: float, fov: fl
 	_cam_tween.tween_method(func(t: float) -> void:
 		camera.global_position = from.lerp(to, t)
 		camera.look_at(look), 0.0, 1.0, time).set_trans(Tween.TRANS_SINE)
+
+
+## Near the Warden (offsets in world axes, relative to him), always
+## looking at `target` as it moves.
+func _track_shot(off_from: Vector3, off_to: Vector3, target: Node3D, time: float, fov: float) -> void:
+	if _cam_tween:
+		_cam_tween.kill()
+	camera.fov = fov
+	_cam_tween = create_tween()
+	_cam_tween.tween_method(func(t: float) -> void:
+		camera.global_position = warden.global_position + off_from.lerp(off_to, t)
+		camera.look_at(target.global_position), 0.0, 1.0, time).set_trans(Tween.TRANS_SINE)
 
 
 ## Low behind Akitsune, following his walk.

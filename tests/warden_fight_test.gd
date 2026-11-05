@@ -46,8 +46,9 @@ func _run() -> void:
 	p.health.died.connect(func(): stats.deaths += 1)
 	var events := root.get_node("Events")
 	events.boss_phase_changed.connect(func(_ph, _t, _s): phase_two_at = clock)
-	events.cinematic_started.connect(func(): finale_at = clock)
-	events.cinematic_ended.connect(func(): ended_at = clock)
+	# Only the final rite counts (the phase change is a cinematic too).
+	events.cinematic_started.connect(func(): if w.defeated: finale_at = clock)
+	events.cinematic_ended.connect(func(): if w.defeated: ended_at = clock)
 	await f(10)
 	var real_start := Time.get_ticks_msec()
 

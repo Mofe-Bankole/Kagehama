@@ -30,12 +30,12 @@ func check(name: String, ok: bool, detail: String = "") -> void:
 		fails += 1
 
 
-func press_interact() -> void:
+func press_interact(hold: float = 1.0) -> void:
 	var ev := InputEventKey.new()
 	ev.physical_keycode = KEY_E
 	ev.pressed = true
 	Input.parse_input_event(ev)
-	await f(2)
+	await secs(hold)
 	var up := ev.duplicate() as InputEventKey
 	up.pressed = false
 	Input.parse_input_event(up)
@@ -82,8 +82,14 @@ func _run() -> void:
 
 	# Every time: after a death, the introduction plays again.
 	w.health.damage(999)
-	await secs(3.5)
-	var phase2 := w.phase == 2
+	await f(3)
+	var trans_cine: bool = p.get_state_name() == &"Cinematic" and scene.get_node("CinematicCamera").current
+	await secs(5.0)
+	var phase2: bool = w.phase == 2 and p.get_state_name() != &"Cinematic" and p.camera_rig.get_camera().current
+	check("the phase 2 change is a cinematic, then play resumes", trans_cine and phase2, "cine %s after %s" % [trans_cine, phase2])
+	# Count only introductions from here (the transition had its own cinematic).
+	starts = 1
+	ends = 1
 	p.health.damage(999)
 	for k in 400:
 		if starts == 2:
@@ -92,11 +98,14 @@ func _run() -> void:
 	await f(3)
 	check("after the player dies it plays again, from The Guardian", starts == 2 and intro.playing and phase2 and w.phase == 1 and w.bars_left == 2 and w.state == EnemyBase.Mode.INTRO, "starts %d phase %d" % [starts, w.phase])
 
-	# Skip: E jumps to a clean start of the fight.
+	# A tap never skips; holding E does.
 	await secs(1.0)
+	await press_interact(0.15)
+	await f(5)
+	check("a tap of E does not skip", intro.playing)
 	await press_interact()
 	await f(5)
-	check("E skips it", not intro.playing and ends == 2)
+	check("holding E skips it", not intro.playing and ends == 2)
 	check("after a skip: both blades drawn, positions set", carrier.drawn and arms.current_set == &"katana" and p.global_position.distance_to(scene.get_node("PlayerMark").global_position) < 0.5)
 	await f(30)
 	check("after a skip the Warden fights and can be hurt", w.state != EnemyBase.Mode.INTRO and w._engaged and w.is_targetable() and w.health.hp == w.health.max_hp)

@@ -163,7 +163,7 @@ func _run() -> void:
 	check("first bar falls: transition begins", w.state == EnemyBase.Mode.TRANSITION and w.bars_left == 1)
 	var mid := w.guard.resolve(Hit.new(p, p.guard, p.light_chain[0]))
 	check("invulnerable during the transition", mid == Guard.Outcome.EVADE, str(mid))
-	await secs(3.2)
+	await secs(5.0)
 	check("phase two: The Broken Pact", w.phase == 2 and w.data == w.phase_two_data and not w.health.is_dead and events_seen.has("phase:2"), "phase %d events %s" % [w.phase, events_seen])
 	check("the tanto stays drawn and the bell glows", arms.current_set == &"katana_dagger" and arms._glow_target == 1.0)
 	calm()
@@ -206,7 +206,7 @@ func _run() -> void:
 	events_seen.clear()
 	w.health.damage(999)
 	await f(3)
-	check("second bar falls: the rite begins once", w.state == EnemyBase.Mode.FINALE and w.defeated and events_seen.count("cine_start") == 1)
+	check("second bar falls: the rite begins once", w.state == EnemyBase.Mode.FINALE and w.defeated and events_seen.count("cine_start") == 1, str(events_seen))
 	check("the player is locked and protected", p.get_state_name() == &"Cinematic" and p.guard.invulnerable)
 	var again := w.guard.resolve(Hit.new(p, p.guard, p.light_chain[0]))
 	check("the Warden takes no further damage", again == Guard.Outcome.EVADE, str(again))
@@ -231,7 +231,7 @@ func _run() -> void:
 	p.global_position = Vector3(0, 0, 3.5)
 	await f(10)
 	w.health.damage(999)
-	await secs(3.4)
+	await secs(5.0)
 	var reached_two := w.phase == 2
 	p.health.damage(999)
 	for i in 300:

@@ -49,7 +49,7 @@ Walk and run clips play at ground speed ÷ the clip's measured stride, so feet s
 
 ## The Bell Warden [Built]
 
-**Introduction:** plays on arrival and after every player death, from The Guardian. Akitsune slow-walks in, and Yoin stirs before the Warden is seen. The Warden waits beneath the bell with his back turned: *"The hour is late. Everything is owed."* He turns and draws Wasurene: *"You carry an unrung soul, oath-breaker. I will collect it."* Akitsune: *"You'll have to take it."* He draws, the bell tolls, and the fight begins. **E / gamepad A** skips it; a skip puts both fighters at their marks with blades drawn. During the intro the Warden is invulnerable and untargetable (`Mode.INTRO`). The director is `world/estate/warden_intro.gd`.
+**Introduction:** plays on arrival and after every player death, from The Guardian. Akitsune slow-walks in, and Yoin stirs before the Warden is seen. The Warden waits beneath the bell with his back turned: *"The hour is late. Everything is owed."* He turns and draws Wasurene: *"You carry an unrung soul, oath-breaker. I will collect it."* Akitsune: *"You'll have to take it."* He draws, the bell tolls, and the fight begins. **Holding E / gamepad A** for 0.8 s skips it; a skip puts both fighters at their marks with blades drawn. During the intro the Warden is invulnerable and untargetable (`Mode.INTRO`). The director is `world/estate/warden_intro.gd`.
 
 
 Two health bars. A bar falls when its HP runs out, or to a deathblow on a broken posture.
@@ -63,7 +63,7 @@ Two health bars. A bar falls when its HP runs out, or to a deathblow on a broken
   - Hidden Needle: a cut, then a tantō stab.
   - Feigned Duty: an overhead raise that becomes a stab.
   - The Bow, used at range or against retreat: he visibly sheathes Wasurene and unslings the yumi.
-- **Transition:** he's invulnerable and says *"Then let the bell answer for me."* He strikes the bell in his chest, draws the tantō, the drone gains a taiko pulse, the bell glows, and the title **破約 · The Broken Pact** appears.
+- **Transition (a cinematic: input locked, both protected, letterbox):** he's invulnerable and says *"Then let the bell answer for me."* He strikes the bell in his chest, draws the tantō, the drone gains a taiko pulse, the bell glows, and the title **破約 · The Broken Pact** appears.
 - **Phase 2 — The Broken Pact:**
   - The tantō stays drawn.
   - Broken Oath: five strikes mixing katana and dagger, with a held stab and a ringing finish.

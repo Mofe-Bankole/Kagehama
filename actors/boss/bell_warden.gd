@@ -15,6 +15,8 @@ const BARK_COOLDOWN := 9.0
 const FIRST_TOLL := 6.0
 const TOLL_INTERVAL := 16.0
 const TRANSITION_STAGGER := 1.0
+## Held on the Warden under the phase title before control returns.
+const TRANSITION_HOLD := 1.6
 
 @export var phase_two_data: EnemyData
 @export var arrow_scene: PackedScene
@@ -147,6 +149,9 @@ func reset() -> void:
 	var music := get_tree().get_first_node_in_group(&"boss_music")
 	if music:
 		music.stop_now()
+	if state == Mode.TRANSITION:
+		_end_camera(get_tree().get_first_node_in_group(&"cinematic_camera") as Camera3D)
+		get_node(^"/root/Events").cinematic_ended.emit()
 	super()
 
 
@@ -184,6 +189,9 @@ func _begin_transition() -> void:
 	var id := _begin_sequence(Mode.TRANSITION)
 	bars_left = 1
 	posture.reset()
+	var events := get_node(^"/root/Events")
+	events.cinematic_started.emit()
+	var cam := _transition_camera()
 	_say("Then let the bell answer for me.", 3.0)
 	# Staggers back, steadies, raises his fist to the bell in his chest.
 	velocity = global_basis.z * 2.0
@@ -194,6 +202,13 @@ func _begin_transition() -> void:
 	await _wait(transition_toll.startup)
 	if id != _seq:
 		return
+	# Cut in close as the fist meets the bell.
+	if cam:
+		var t := cam.create_tween()
+		var close := global_position + global_basis * Vector3(0.6, 1.45, -1.7)
+		cam.global_position = close
+		cam.look_at(global_position + Vector3.UP * 1.25)
+		t.tween_property(cam, "fov", 34.0, 1.2).from(40.0).set_trans(Tween.TRANS_SINE)
 	CombatFx.play(self, &"toll", 3.0)
 	get_node(^"/root/Events").screen_flash.emit(Color(0.9, 0.62, 0.3, 0.35), 0.08, 1.2)
 	var player := _player() as Player
@@ -212,9 +227,33 @@ func _begin_transition() -> void:
 	data = phase_two_data
 	_apply_data()
 	health.reset()
-	get_node(^"/root/Events").boss_phase_changed.emit(2, "破約", "The Broken Pact")
-	_cooldown = 0.6
+	events.boss_phase_changed.emit(2, "破約", "The Broken Pact")
+	# Hold on him under the title, then back to the fight.
+	await _wait(TRANSITION_HOLD)
+	if id != _seq:
+		return
+	_end_camera(cam)
+	events.cinematic_ended.emit()
+	_cooldown = 1.0
 	_enter_circle()
+
+
+## Wide from his front-left, slowly closing; the player is in frame.
+func _transition_camera() -> Camera3D:
+	var cam := get_tree().get_first_node_in_group(&"cinematic_camera") as Camera3D
+	if cam == null:
+		return null
+	cam.fov = 48.0
+	var from := global_position + global_basis * Vector3(-2.8, 1.5, -4.2)
+	var to := global_position + global_basis * Vector3(-2.0, 1.4, -3.2)
+	cam.global_position = from
+	cam.look_at(global_position + Vector3.UP * 1.2)
+	cam.current = true
+	var t := cam.create_tween()
+	t.tween_method(func(k: float) -> void:
+		cam.global_position = from.lerp(to, k)
+		cam.look_at(global_position + Vector3.UP * 1.2), 0.0, 1.0, TRANSITION_STAGGER + 0.6)
+	return cam
 
 
 # --- The final rite ------------------------------------------------------------------
