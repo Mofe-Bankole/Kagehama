@@ -4,7 +4,7 @@ extends CharacterBody3D
 ## EnemyData. Circles at mid range, picks a weighted AttackPattern, closes
 ## in and commits to it. The Bell Warden will extend this.
 
-enum Mode { IDLE, CIRCLE, APPROACH, ATTACK, RECOVER, RECOIL, STAGGER, BROKEN, DEAD, TRANSITION, FINALE }
+enum Mode { IDLE, CIRCLE, APPROACH, ATTACK, RECOVER, RECOIL, STAGGER, BROKEN, DEAD, TRANSITION, FINALE, INTRO }
 
 const TELL_COLOR := Color(1.0, 0.5, 0.12)
 const GRAB_COLOR := Color(1.0, 0.0, 0.0)
@@ -113,7 +113,7 @@ func _physics_process(delta: float) -> void:
 				_enter_circle()
 		Mode.BROKEN:
 			_brake()
-		Mode.TRANSITION, Mode.FINALE:
+		Mode.TRANSITION, Mode.FINALE, Mode.INTRO:
 			_brake()
 			_scripted_update(delta)
 		Mode.DEAD:
@@ -129,7 +129,7 @@ func _physics_process(delta: float) -> void:
 
 
 func is_targetable() -> bool:
-	return state != Mode.DEAD and state != Mode.FINALE
+	return state != Mode.DEAD and state != Mode.FINALE and state != Mode.INTRO
 
 
 func is_finishable() -> bool:

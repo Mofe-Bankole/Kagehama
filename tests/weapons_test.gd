@@ -60,9 +60,17 @@ func _run() -> void:
 	var w: BellWarden = scene.get_node("BellWarden")
 	w.process_mode = Node.PROCESS_MODE_DISABLED
 	var carrier: Node = p.get_node("Visual/Akitsune/SwordCarrier")
+	var intro_node := root.get_tree().get_first_node_in_group(&"warden_intro")
+	if intro_node:
+		await physics_frame
+		await physics_frame
+		intro_node.skip()
+
 	var sword: Node3D = carrier.sword
 	p.get_node("CharacterAnimator").process_mode = Node.PROCESS_MODE_DISABLED  # drive the carrier by hand
 	await f(20)
+	carrier.set_drawn(false, false)  # the skipped intro leaves Yoin drawn
+	await f(2)
 
 	check("starts sheathed", sword.get_parent() == carrier.saya_mount and carrier.phase == 0)
 	carrier.set_drawn(true)

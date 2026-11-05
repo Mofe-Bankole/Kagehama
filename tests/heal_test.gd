@@ -134,6 +134,12 @@ func _run() -> void:
 	current_scene = arena
 	p = arena.get_node("Player")
 	var w: BellWarden = arena.get_node("BellWarden")
+	var intro_node := root.get_tree().get_first_node_in_group(&"warden_intro")
+	if intro_node:
+		await physics_frame
+		await physics_frame
+		intro_node.skip()
+
 	w._engaged = true
 	w._cooldown = 999.0
 	await f(10)

@@ -44,7 +44,7 @@ func _ready() -> void:
 	set_weapons(&"katana", false)
 
 
-## katana | katana_dagger | bow | ritual
+## sheathed | katana | katana_dagger | bow | ritual
 func set_weapons(weapon_set: StringName, animate: bool = true) -> void:
 	if weapon_set == current_set:
 		return
@@ -121,6 +121,8 @@ func _targets(weapon_set: StringName) -> Dictionary:
 			return {wasurene: katana_sheath, tanto: tanto_sheath, yumi: bow_grip}
 		&"ritual":
 			return {tanto: right_grip, yumi: bow_back}
+		&"sheathed":
+			return {wasurene: katana_sheath, tanto: tanto_sheath, yumi: bow_back}
 	return {wasurene: right_grip, tanto: tanto_sheath, yumi: bow_back}
 
 

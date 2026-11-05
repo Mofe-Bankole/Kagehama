@@ -33,6 +33,12 @@ func _run() -> void:
 	p = scene.get_node("Player")
 	w = scene.get_node("BellWarden")
 	var game := root.get_node("Game")
+	var intro_node := root.get_tree().get_first_node_in_group(&"warden_intro")
+	if intro_node:
+		await physics_frame
+		await physics_frame
+		intro_node.skip()
+
 	game.base_time_scale = SPEED
 	Engine.time_scale = SPEED
 	w.guard.attack_resolved.connect(_on_outcome)

@@ -99,6 +99,9 @@ var _gourds: GourdIcons
 var _phase_label: Label
 var _vignette: ColorRect
 var _bound_player: Player
+var _bars: Array[ColorRect] = []
+var _bar_amount: float = 0.0
+var _cine_hint: Label
 
 
 func _ready() -> void:
@@ -198,6 +201,16 @@ func _ready() -> void:
 	_phase_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_phase_sub.modulate.a = 0.0
 	add_child(_phase_sub)
+	# Letterbox for cinematics.
+	for i in 2:
+		var bar := ColorRect.new()
+		bar.color = Color(0, 0, 0, 1)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bar)
+		_bars.append(bar)
+	_cine_hint = _label("", SERIF_LIGHT, 15, Color(0.6, 0.58, 0.54))
+	_cine_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	add_child(_cine_hint)
 	_flash = ColorRect.new()
 	_flash.color = Color(0, 0, 0, 0)
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -208,6 +221,7 @@ func _ready() -> void:
 	events.screen_flash.connect(_on_flash)
 	events.cinematic_started.connect(func() -> void: _cinematic = true)
 	events.cinematic_ended.connect(func() -> void: _cinematic = false)
+	events.cinematic_hint.connect(func(text: String) -> void: _cine_hint.text = text)
 	_status = _label(DEATH_TEXT, SERIF_CAPS, 64, Color(0.82, 0.78, 0.7))
 	_status.position = Vector2(0, 300)
 	_status.size = Vector2(1280, 90)
@@ -239,6 +253,8 @@ func _layout() -> void:
 	_hint.size.x = vs.x
 	_fade.size = vs
 	_vignette.size = vs
+	_cine_hint.position = Vector2(vs.x - 340, vs.y - 34)
+	_cine_hint.size = Vector2(300, 24)
 	_phase_label.size.x = vs.x
 	_status.position = Vector2(0, vs.y * 0.5 - 60)
 	_status.size.x = vs.x
@@ -255,6 +271,14 @@ func _process(delta: float) -> void:
 	_layout()
 	_hint_time = maxf(_hint_time - delta, 0.0)
 	_hint.modulate.a = clampf(_hint_time, 0.0, 1.0)
+	_bar_amount = move_toward(_bar_amount, 1.0 if _cinematic else 0.0, delta * 2.2)
+	var vs2 := get_viewport().get_visible_rect().size
+	var bh := vs2.y * 0.11 * ease(_bar_amount, -2.0)
+	_bars[0].position = Vector2(0, 0)
+	_bars[0].size = Vector2(vs2.x, bh)
+	_bars[1].position = Vector2(0, vs2.y - bh)
+	_bars[1].size = Vector2(vs2.x, bh)
+	_cine_hint.visible = _cinematic
 	_subtitle_time = maxf(_subtitle_time - delta, 0.0)
 	_subtitle.modulate.a = clampf(_subtitle_time * 3.0, 0.0, 1.0)
 	_phase_time = maxf(_phase_time - delta, 0.0)

@@ -17,5 +17,7 @@ signal boss_phase_changed(phase: int, title: String, subtitle_text: String)
 ## Scripted sequence: the player is locked and protected until it ends.
 signal cinematic_started
 signal cinematic_ended
+## A small hint shown during a cinematic (e.g. how to skip); "" hides it.
+signal cinematic_hint(text: String)
 ## Full-screen colour flash: hold, then fade out.
 signal screen_flash(color: Color, hold: float, fade: float)

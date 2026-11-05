@@ -150,6 +150,34 @@ func reset() -> void:
 	super()
 
 
+# --- Introduction (directed by world/estate/warden_intro.gd) ----------------------
+
+## Beneath the bell, back to the courtyard, every weapon in its place.
+func begin_intro(at: Transform3D) -> void:
+	_seq += 1
+	runner.cancel()
+	_pattern = null
+	global_transform = at
+	velocity = Vector3.ZERO
+	state = Mode.INTRO
+	guard.invulnerable = true
+	arms.set_weapons(&"sheathed", false)
+
+
+## The fight begins.
+func end_intro() -> void:
+	if state != Mode.INTRO:
+		return
+	guard.invulnerable = false
+	arms.set_weapons(&"katana", false)
+	_engaged = true
+	var music := get_tree().get_first_node_in_group(&"boss_music")
+	if music:
+		music.set_phase(1)
+	_cooldown = 1.2
+	_enter_circle()
+
+
 # --- Phase transition ----------------------------------------------------------------
 
 func _begin_transition() -> void:

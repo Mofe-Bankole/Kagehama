@@ -65,6 +65,8 @@ func _process(delta: float) -> void:
 	_update_carrier(state, in_combat, delta)
 	_update_heal(state)
 	var speed := Vector2(fighter.velocity.x, fighter.velocity.z).length()
+	if state == &"cinematic":
+		state = &"idle"
 	if state == &"dead" or state == &"dodge" or state == &"finale":
 		pose.caution = move_toward(pose.caution, 0.0, delta * 4.0)
 		return
@@ -95,6 +97,10 @@ func _update_heal(state: StringName) -> void:
 
 func _update_carrier(state: StringName, in_combat: bool, delta: float) -> void:
 	if carrier == null:
+		return
+	# A cinematic directs the sword itself.
+	if state == &"cinematic":
+		_calm = 0.0
 		return
 	var fighting := in_combat or state in [&"attack", &"guard", &"hit", &"broken", &"dodge"]
 	_calm = 0.0 if fighting else _calm + delta

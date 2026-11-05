@@ -49,7 +49,9 @@ func load_arena() -> void:
 	w = scene.get_node("BellWarden")
 	arms = w.get_node("Visual/WardenVisual/Arms")
 	w.guard.attack_resolved.connect(func(h: Hit, o): outcomes.append([h.attack.display_name, o]))
-	await f(20)
+	await f(4)
+	get_first_node_in_group(&"warden_intro").skip()
+	await f(16)
 
 
 ## Puts the Warden into a specific pattern at a given distance from the player.
@@ -86,11 +88,10 @@ func _run() -> void:
 	events.cinematic_ended.connect(func(): events_seen.append("cine_end"))
 	await load_arena()
 
-	# Arrival.
-	check("waits beneath the bell", w.state == EnemyBase.Mode.IDLE)
+	# (Arrival is the introduction cinematic: see intro_test.)
+	check("after the introduction the fight is on", w._engaged and w.state != EnemyBase.Mode.INTRO, EnemyBase.Mode.keys()[w.state])
 	p.global_position = Vector3(0, 0, 3.5)
 	await f(10)
-	check("speaks on arrival", events_seen.has("sub:The hour is late. Everything is owed."), str(events_seen))
 	calm()
 
 	# Weapon switching: the hidden needle draws the tanto into the left hand.
@@ -238,6 +239,8 @@ func _run() -> void:
 			break
 		await f(1)
 	await f(5)
+	get_first_node_in_group(&"warden_intro").skip()
+	await f(4)
 	check("player death resets the Warden to The Guardian", reached_two and w.phase == 1 and w.bars_left == 2 and arms.current_set == &"katana" and w.health.hp == w.health.max_hp, "phase %d bars %d set %s" % [w.phase, w.bars_left, arms.current_set])
 
 	print("FAILS: ", fails)

@@ -71,6 +71,8 @@ var chain_index: int = -1
 var last_attack_end: float = -INF
 ## Remaining stagger time, read by the Stagger state.
 var stagger_remaining: float = 0.0
+## Set by a cinematic director: walk here (slowly) while in the Cinematic state.
+var cinematic_target: Variant = null
 ## A technique queued for the Attack state (cleared when it starts).
 var pending_attack: AttackData
 var last_dodge_end: float = -INF
@@ -156,7 +158,7 @@ func face(direction: Vector3, delta: float) -> void:
 
 
 const _ANIM_STATES := {&"Idle": &"idle", &"Move": &"move", &"Attack": &"attack", &"Guarding": &"guard",
-		&"Dodge": &"dodge", &"Stagger": &"hit", &"Broken": &"broken", &"Dead": &"dead", &"Cinematic": &"idle", &"Heal": &"heal"}
+		&"Dodge": &"dodge", &"Stagger": &"hit", &"Broken": &"broken", &"Dead": &"dead", &"Cinematic": &"cinematic", &"Heal": &"heal"}
 
 
 ## For the character animator (read-only view of gameplay state).
@@ -164,9 +166,15 @@ func get_anim_state() -> StringName:
 	return _ANIM_STATES.get(get_state_name(), &"idle")
 
 
-## Sword-ready stance: locked on, an enemy close, or mid-exchange.
+## Sword-ready stance: locked on, a living enemy within 9 m, or mid-exchange.
 func is_combat_ready() -> bool:
-	return lock_on.target != null or get_anim_state() in [&"attack", &"guard", &"hit"] or find_target() != null
+	if lock_on.target != null or get_anim_state() in [&"attack", &"guard", &"hit"]:
+		return true
+	for node in get_tree().get_nodes_in_group(&"enemy"):
+		var enemy := node as Node3D
+		if enemy and enemy.call(&"is_targetable") and global_position.distance_to(enemy.global_position) <= 9.0:
+			return true
+	return false
 
 
 func get_state_name() -> StringName:
