@@ -104,10 +104,8 @@ func _run() -> void:
 	# Control: a deliberate instant snap must be caught by the detector.
 	arms.set_weapons(&"bow", true)
 	await f(50)
-	var snap_watch := track(weapons, 20)
-	await f(6)
-	arms.set_weapons(&"katana", false)
-	var snap := await snap_watch
+	create_timer(0.1).timeout.connect(func() -> void: arms.set_weapons(&"katana", false))
+	var snap := await track(weapons, 30)
 	check("control: the detector catches a deliberate snap", snap >= SPIKE_RATIO, "spike ratio %.1f" % snap)
 	arms.set_weapons(&"bow")
 	await f(4)
