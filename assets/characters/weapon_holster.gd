@@ -2,16 +2,20 @@ class_name WeaponHolster
 extends Node
 ## Moves weapons between mounts (hand, saya, back) without teleporting: the
 ## weapon is re-parented keeping its world transform, then eased into the
-## new mount. A new move of the same weapon first finishes the old one, and
-## finish_all() settles everything, so an interrupted draw can never leave a
-## weapon detached, duplicated, or lost.
+## new mount. A new move of a weapon still travelling retargets it from
+## where it is now (no snap). finish()/finish_all() settle instantly and are
+## for non-visible moments (resets). Either way a weapon always ends in
+## exactly one mount: never detached, duplicated, or lost.
 
 var _moves: Dictionary = {}  # weapon -> Tween
 
 
 ## Starts moving `weapon` into `mount` over `duration` seconds.
 func move(weapon: Node3D, mount: Node3D, duration: float) -> void:
-	finish(weapon)
+	var running: Tween = _moves.get(weapon)
+	if running and running.is_valid():
+		running.kill()  # retarget from the current pose, no snap
+	_moves.erase(weapon)
 	if duration <= 0.0 or not weapon.is_inside_tree() or not mount.is_inside_tree():
 		_seat(weapon, mount)
 		return

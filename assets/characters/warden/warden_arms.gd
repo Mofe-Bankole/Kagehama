@@ -50,11 +50,11 @@ func set_weapons(weapon_set: StringName, animate: bool = true) -> void:
 		return
 	current_set = weapon_set
 	_seq += 1
-	holster.finish_all()
 	var targets := _targets(weapon_set)
 	if pose:
 		pose.two_handed = weapon_set == &"katana"
 	if not animate:
+		holster.finish_all()
 		for weapon: Node3D in targets:
 			if not (weapon == wasurene and _dropped):
 				holster.move(weapon, targets[weapon], 0.0)
@@ -65,6 +65,7 @@ func set_weapons(weapon_set: StringName, animate: bool = true) -> void:
 	for weapon: Node3D in targets:
 		if weapon == wasurene and _dropped:
 			continue
+		# Already there (or already travelling there): leave it be.
 		if weapon.get_parent() != targets[weapon]:
 			_change(weapon, targets[weapon], _seq)
 

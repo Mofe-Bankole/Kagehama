@@ -3,7 +3,11 @@
 ## Run: godot --headless --path . -s res://tests/weapons_test.gd
 extends SceneTree
 
-const MAX_STEP := 0.3  # metres a weapon may move in one physics frame
+## A teleport is a discontinuity: one render-frame step much larger than
+## both its neighbours (and over 12 cm). Smooth motion, even sampled unevenly
+## on a loaded machine, never looks like that; a snap always does.
+const SPIKE_MIN := 0.12
+const SPIKE_RATIO := 3.0
 
 var fails := 0
 
@@ -23,18 +27,28 @@ func check(name: String, ok: bool, detail: String = "") -> void:
 		fails += 1
 
 
-## Largest single-frame jump of any listed weapon over n frames.
+## Returns the worst spike found while watching the weapons (0 = smooth),
+## measured as step / max(neighbouring steps).
 func track(weapons: Array, n: int) -> float:
+	var steps: Array = []
+	for w in weapons:
+		steps.append([])
 	var last := []
 	for w: Node3D in weapons:
 		last.append(w.global_position)
-	var worst := 0.0
-	for i in n:
-		await f(1)
+	var end_frame := Engine.get_physics_frames() + n
+	while Engine.get_physics_frames() < end_frame:
+		await process_frame
 		for k in weapons.size():
 			var p: Vector3 = weapons[k].global_position
-			worst = maxf(worst, p.distance_to(last[k]))
+			steps[k].append(p.distance_to(last[k]))
 			last[k] = p
+	var worst := 0.0
+	for k in weapons.size():
+		var st: Array = steps[k]
+		for i in range(1, st.size() - 1):
+			if st[i] > SPIKE_MIN:
+				worst = maxf(worst, st[i] / maxf(maxf(st[i - 1], st[i + 1]), 0.01))
 	return worst
 
 
@@ -53,11 +67,11 @@ func _run() -> void:
 	check("starts sheathed", sword.get_parent() == carrier.saya_mount and carrier.phase == 0)
 	carrier.set_drawn(true)
 	var jump := await track([sword], 40)
-	check("draw: the sword travels out of the saya into the hand", sword.get_parent() == carrier.hand_mount and carrier.phase == 2 and jump < MAX_STEP, "worst step %.3f m" % jump)
+	check("draw: the sword travels out of the saya into the hand", sword.get_parent() == carrier.hand_mount and carrier.phase == 2 and jump < SPIKE_RATIO, "worst spike ratio %.1f" % jump)
 	check("draw settles exactly in the grip", sword.transform.is_equal_approx(Transform3D.IDENTITY))
 	carrier.set_drawn(false)
 	jump = await track([sword], 50)
-	check("sheathe: the sword travels home to the saya", sword.get_parent() == carrier.saya_mount and carrier.phase == 0 and jump < MAX_STEP, "worst step %.3f m" % jump)
+	check("sheathe: the sword travels home to the saya", sword.get_parent() == carrier.saya_mount and carrier.phase == 0 and jump < SPIKE_RATIO, "worst spike ratio %.1f" % jump)
 
 	# Interruptions.
 	carrier.set_drawn(true)
@@ -86,7 +100,15 @@ func _run() -> void:
 		var placed := true
 		for k in 3:
 			placed = placed and weapons[k].get_parent() == spec[1][k]
-		check("Warden switches to %s smoothly" % spec[0], placed and jump < MAX_STEP, "worst step %.3f m" % jump)
+		check("Warden switches to %s smoothly" % spec[0], placed and jump < SPIKE_RATIO, "worst spike ratio %.1f" % jump)
+	# Control: a deliberate instant snap must be caught by the detector.
+	arms.set_weapons(&"bow", true)
+	await f(50)
+	var snap_watch := track(weapons, 20)
+	await f(6)
+	arms.set_weapons(&"katana", false)
+	var snap := await snap_watch
+	check("control: the detector catches a deliberate snap", snap >= SPIKE_RATIO, "spike ratio %.1f" % snap)
 	arms.set_weapons(&"bow")
 	await f(4)
 	arms.set_weapons(&"katana_dagger")
