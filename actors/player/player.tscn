@@ -25,6 +25,7 @@
 [ext_resource type="Script" path="res://blades/blade_feedback.gd" id="23_bladefx"]
 [ext_resource type="PackedScene" path="res://assets/characters/akitsune/akitsune.tscn" id="24_akitsune"]
 [ext_resource type="Script" path="res://assets/characters/character_animator.gd" id="25_animator"]
+[ext_resource type="Script" path="res://actors/player/states/cinematic.gd" id="26_cinematic"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.4
@@ -131,6 +132,9 @@ script = ExtResource("10_broken")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("11_dead")
+
+[node name="Cinematic" type="Node" parent="StateMachine"]
+script = ExtResource("26_cinematic")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("12_health")

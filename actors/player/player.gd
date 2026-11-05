@@ -38,7 +38,7 @@ const RECOIL_TIME := 0.45
 @export var bell_strike: AttackData = preload("res://combat/data/player_bell_strike.tres")
 ## Attack during or just after a dodge: a lunging gap-closer.
 @export var shadow_step: AttackData = preload("res://combat/data/player_shadow_step.tres")
-## Heavy while Yoin rings: iai cut that releases the ring at double bonus.
+## Heavy while Yoin rings: iai cut that releases the ring at 1.5x bonus.
 @export var answering_cut: AttackData = preload("res://combat/data/player_answering_cut.tres")
 
 ## A dodge's last moment and the attack that follows it become a Shadow Step.
@@ -83,6 +83,11 @@ func _ready() -> void:
 	guard.attack_resolved.connect(_on_attack_resolved)
 	posture.broken.connect(_on_posture_broken)
 	health.died.connect(_on_died)
+	var events := get_node(^"/root/Events")
+	events.cinematic_started.connect(_on_cinematic_started)
+	events.cinematic_ended.connect(func() -> void:
+		_buffered = &""
+		state_machine.transition_to(&"Idle"))
 
 
 func _physics_process(delta: float) -> void:
@@ -117,7 +122,7 @@ func face(direction: Vector3, delta: float) -> void:
 
 
 const _ANIM_STATES := {&"Idle": &"idle", &"Move": &"move", &"Attack": &"attack", &"Guarding": &"guard",
-		&"Dodge": &"dodge", &"Stagger": &"hit", &"Broken": &"broken", &"Dead": &"dead"}
+		&"Dodge": &"dodge", &"Stagger": &"hit", &"Broken": &"broken", &"Dead": &"dead", &"Cinematic": &"idle"}
 
 
 ## For the character animator (read-only view of gameplay state).
@@ -254,10 +259,19 @@ func _on_attack_resolved(_hit: Hit, outcome: Guard.Outcome) -> void:
 
 
 func _stagger(duration: float) -> void:
-	if health.is_dead or posture.is_broken:
+	if health.is_dead or posture.is_broken or get_state_name() == &"Cinematic":
 		return
 	stagger_remaining = maxf(stagger_remaining, duration)
 	state_machine.transition_to(&"Stagger")
+
+
+## A scripted sequence starts. If it caught the player dead (a last-moment
+## trade with a boss), the victory stands: restore them first.
+func _on_cinematic_started() -> void:
+	if health.is_dead:
+		health.reset()
+		posture.reset()
+	state_machine.transition_to(&"Cinematic")
 
 
 func _on_posture_broken() -> void:

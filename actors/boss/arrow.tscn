@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/projectile.gd" id="1_proj"]
+[ext_resource type="ArrayMesh" path="res://assets/weapons/arrow.tres" id="2_arrow"]
+
+[sub_resource type="CapsuleShape3D" id="Shape"]
+radius = 0.08
+height = 0.6
+
+[node name="Arrow" type="Area3D"]
+collision_layer = 0
+collision_mask = 33
+monitorable = false
+script = ExtResource("1_proj")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.3)
+shape = SubResource("Shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.4)
+cast_shadow = 0
+mesh = ExtResource("2_arrow")

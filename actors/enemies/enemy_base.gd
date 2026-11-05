@@ -4,11 +4,15 @@ extends CharacterBody3D
 ## EnemyData. Circles at mid range, picks a weighted AttackPattern, closes
 ## in and commits to it. The Bell Warden will extend this.
 
-enum Mode { IDLE, CIRCLE, APPROACH, ATTACK, RECOVER, RECOIL, STAGGER, BROKEN, DEAD }
+enum Mode { IDLE, CIRCLE, APPROACH, ATTACK, RECOVER, RECOIL, STAGGER, BROKEN, DEAD, TRANSITION, FINALE }
 
 const TELL_COLOR := Color(1.0, 0.5, 0.12)
 const GRAB_COLOR := Color(1.0, 0.0, 0.0)
 const GLINT_COLOR := Color(1.0, 0.95, 0.8)
+const THRUST_COLOR := Color(0.55, 0.75, 1.0)
+const TOLL_COLOR := Color(0.85, 0.6, 0.25)
+## Mesh names treated as blades (glint on the steel surface only).
+const BLADE_NAMES: Array[StringName] = [&"Sword", &"Kaatna", &"Katana", &"Wasurene", &"Tanto"]
 ## The last part of every wind-up glints: "now".
 const GLINT_TIME := 0.12
 const HIT_MEMORY := 1.5
@@ -28,6 +32,7 @@ var _cooldown: float = 1.0
 var _circle_dir: float = 1.0
 var _circle_flip: float = 2.0
 var _player_guard_time: float = 0.0
+var _player_retreat_time: float = 0.0
 var _recent_hits: int = 0
 var _hit_memory: float = 0.0
 var _last_phase: AttackRunner.Phase = AttackRunner.Phase.NONE
@@ -63,6 +68,7 @@ func _ready() -> void:
 	posture.broken.connect(_on_posture_broken)
 	posture.recovered.connect(_on_posture_recovered)
 	health.died.connect(_on_died)
+	runner.active_started.connect(_on_active_started)
 	# Looked up by path so headless test scripts (-s) can compile this file.
 	get_node(^"/root/Events").player_respawned.connect(reset)
 
@@ -105,6 +111,9 @@ func _physics_process(delta: float) -> void:
 				_enter_circle()
 		Mode.BROKEN:
 			_brake()
+		Mode.TRANSITION, Mode.FINALE:
+			_brake()
+			_scripted_update(delta)
 		Mode.DEAD:
 			_brake()
 			if respawn_delay >= 0.0:
@@ -118,7 +127,7 @@ func _physics_process(delta: float) -> void:
 
 
 func is_targetable() -> bool:
-	return state != Mode.DEAD
+	return state != Mode.DEAD and state != Mode.FINALE
 
 
 func is_finishable() -> bool:
@@ -134,8 +143,10 @@ func get_anim_state() -> StringName:
 			return &"broken"
 		Mode.ATTACK:
 			return &"attack"
-		Mode.RECOIL, Mode.STAGGER:
+		Mode.RECOIL, Mode.STAGGER, Mode.TRANSITION:
 			return &"hit"
+		Mode.FINALE:
+			return &"finale"
 	return &"move"
 
 
@@ -176,16 +187,34 @@ func _enter_circle() -> void:
 
 
 func _choose_pattern() -> AttackPattern:
-	var turtling := _player_guard_time >= data.turtle_time
+	var dist := _distance(_player()) if _player() else 0.0
+	var weights: Array[float] = []
 	var total := 0.0
 	for p in data.patterns:
-		total += p.weight + (p.turtle_weight if turtling else 0.0)
+		var w := _pattern_weight(p, dist)
+		weights.append(w)
+		total += w
+	if total <= 0.0:
+		return data.patterns[0]
 	var roll := randf() * total
-	for p in data.patterns:
-		roll -= p.weight + (p.turtle_weight if turtling else 0.0)
+	for i in data.patterns.size():
+		roll -= weights[i]
 		if roll <= 0.0:
-			return p
+			return data.patterns[i]
 	return data.patterns[0]
+
+
+## Weight of a pattern right now: gated by range, boosted against turtling
+## and retreating. Subclasses may extend.
+func _pattern_weight(p: AttackPattern, dist: float) -> float:
+	if dist < p.min_range:
+		return 0.0
+	var w := p.weight
+	if _player_guard_time >= data.turtle_time:
+		w += p.turtle_weight
+	if _player_retreat_time >= 1.0:
+		w += p.retreat_weight
+	return w
 
 
 func _start_pattern() -> void:
@@ -198,8 +227,11 @@ func _start_step() -> void:
 	var attack := _pattern.attacks[_step]
 	runner.start(attack)
 	_last_phase = AttackRunner.Phase.STARTUP
-	if attack.is_grab:
+	if attack.is_grab or (attack.undeflectable and not attack.no_hit):
 		CombatFx.play(self, &"warn", 2.0)
+	elif attack.is_thrust:
+		CombatFx.play(self, &"thrust_warn", 0.0)
+	_on_step_started(attack)
 
 
 func _update_attack(player: Node3D, delta: float) -> void:
@@ -209,7 +241,8 @@ func _update_attack(player: Node3D, delta: float) -> void:
 	velocity.z = lunge.z
 	if runner.phase == AttackRunner.Phase.STARTUP and player:
 		_face(player, data.attack_turn_speed, delta)
-	if runner.phase == AttackRunner.Phase.ACTIVE and _last_phase != AttackRunner.Phase.ACTIVE:
+	if runner.phase == AttackRunner.Phase.ACTIVE and _last_phase != AttackRunner.Phase.ACTIVE \
+			and not runner.attack.no_hit and runner.attack.projectile_speed <= 0.0:
 		CombatFx.play(self, &"swing", -2.0)
 	_last_phase = runner.phase
 	if runner.is_running():
@@ -251,6 +284,11 @@ func _update_awareness(player: Node3D, delta: float) -> void:
 		_player_guard_time += delta
 	else:
 		_player_guard_time = 0.0
+	if p:
+		var away := (p.global_position - global_position)
+		away.y = 0.0
+		var receding := p.velocity.dot(away.normalized()) > 1.5 and away.length() > 5.0
+		_player_retreat_time = _player_retreat_time + delta if receding else maxf(_player_retreat_time - delta * 2.0, 0.0)
 	_hit_memory -= delta
 	if _hit_memory <= 0.0:
 		_recent_hits = 0
@@ -321,6 +359,23 @@ func _on_died() -> void:
 	tween.tween_property(_visual, "position:y", -0.3, 0.5)
 
 
+# --- Subclass hooks -----------------------------------------------------------------
+
+## A pattern step is starting (weapon switches, barks).
+func _on_step_started(_attack: AttackData) -> void:
+	pass
+
+
+## An attack's active window opened (projectile attacks fire here).
+func _on_active_started(_attack: AttackData) -> void:
+	pass
+
+
+## Per-frame update while in TRANSITION or FINALE.
+func _scripted_update(_delta: float) -> void:
+	pass
+
+
 # --- Helpers ------------------------------------------------------------------------
 
 func _player() -> Node3D:
@@ -359,17 +414,20 @@ func _brake() -> void:
 ## placeholder, or a character model (blade meshes get the glint).
 func _collect_tint_materials() -> void:
 	for mi: MeshInstance3D in _visual.find_children("*", "MeshInstance3D", true, false):
-		if not mi.is_visible_in_tree() or mi.mesh == null:
+		if not mi.is_visible_in_tree() or mi.mesh == null or mi.is_in_group(&"no_tint"):
 			continue
-		var source := mi.material_override if mi.material_override else mi.mesh.surface_get_material(0)
-		if not (source is BaseMaterial3D):
-			continue
-		var mat := (source as BaseMaterial3D).duplicate() as BaseMaterial3D
-		mat.emission_enabled = true
-		mat.emission = Color.BLACK
-		mi.material_override = mat
-		var is_blade := mi.name in [&"Sword", &"Kaatna"]
-		(_blade_mats if is_blade else _body_mats).append(mat)
+		var is_blade := mi.name in BLADE_NAMES
+		# Blades glint on the steel surface only; bodies tint every surface.
+		var surfaces := 1 if is_blade else mi.mesh.get_surface_count()
+		for s in surfaces:
+			var source := mi.get_active_material(s)
+			if not (source is BaseMaterial3D):
+				continue
+			var mat := (source as BaseMaterial3D).duplicate() as BaseMaterial3D
+			mat.emission_enabled = true
+			mat.emission = Color.BLACK
+			mi.set_surface_override_material(s, mat)
+			(_blade_mats if is_blade else _body_mats).append(mat)
 
 
 ## Wind-up tint (orange = deflect, red = grab), glint at the moment of
@@ -384,9 +442,17 @@ func _update_tint(delta: float) -> void:
 		var attack := runner.attack
 		var remaining := attack.startup - runner.time
 		var t := runner.phase_progress()
-		if attack.is_grab:
+		if attack.no_hit:
+			pass
+		elif attack.is_grab or attack.undeflectable:
 			body = GRAB_COLOR * (0.6 + 0.4 * absf(sin(t * TAU * 2.0)))
 			blade = body
+		elif attack.perfect_only:
+			body = TOLL_COLOR * (0.3 + 0.7 * absf(sin(t * TAU * 1.5)))
+			blade = body
+		elif attack.is_thrust:
+			body = THRUST_COLOR * (0.2 + 0.7 * t)
+			blade = GLINT_COLOR * 1.8 if remaining <= GLINT_TIME else THRUST_COLOR
 		else:
 			body = TELL_COLOR * (0.1 + 0.4 * t)
 			blade = GLINT_COLOR * 1.5 if remaining <= GLINT_TIME else TELL_COLOR * (0.2 + 0.6 * t)

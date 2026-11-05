@@ -1,0 +1,373 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://combat/data/attack_pattern.gd" id="1_h74tq"]
+[ext_resource type="Script" path="res://combat/data/attack_data.gd" id="2_360jn"]
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="3_w21mu"]
+
+[sub_resource type="Resource" id="Resource_k5mw3"]
+script = ExtResource("2_360jn")
+display_name = "Broken Oath I"
+startup = 0.36
+recovery = 0.16
+chain_from = 99.0
+cancel_from = 99.0
+damage = 18.0
+posture_damage = 22.0
+lunge_distance = 0.7
+weapon_set = &"katana_dagger"
+
+[sub_resource type="Resource" id="Resource_yr2i8"]
+script = ExtResource("2_360jn")
+display_name = "Broken Oath II"
+startup = 0.3
+recovery = 0.16
+chain_from = 99.0
+cancel_from = 99.0
+damage = 18.0
+posture_damage = 22.0
+weapon_set = &"katana_dagger"
+swing_direction = -1
+
+[sub_resource type="Resource" id="Resource_h0vfp"]
+script = ExtResource("2_360jn")
+display_name = "Broken Oath III"
+startup = 0.2
+active = 0.08
+recovery = 0.16
+chain_from = 99.0
+cancel_from = 99.0
+damage = 14.0
+posture_damage = 18.0
+lunge_distance = 0.6
+weapon_set = &"katana_dagger"
+pose = &"stab_left"
+
+[sub_resource type="Resource" id="Resource_t1dae"]
+script = ExtResource("2_360jn")
+display_name = "Broken Oath IV (held)"
+startup = 0.55
+active = 0.08
+recovery = 0.16
+chain_from = 99.0
+cancel_from = 99.0
+damage = 14.0
+posture_damage = 18.0
+lunge_distance = 0.6
+weapon_set = &"katana_dagger"
+pose = &"stab_left"
+
+[sub_resource type="Resource" id="Resource_hgi1o"]
+script = ExtResource("2_360jn")
+display_name = "Broken Oath V (ringing)"
+startup = 0.45
+active = 0.12
+recovery = 0.7
+chain_from = 99.0
+cancel_from = 99.0
+damage = 24.0
+posture_damage = 30.0
+hit_stun = 0.45
+lunge_distance = 0.9
+silences = true
+weapon_set = &"katana_dagger"
+pose = &"overhead"
+
+[sub_resource type="Resource" id="Resource_we26r"]
+script = ExtResource("1_h74tq")
+display_name = "Broken Oath"
+attacks = Array[ExtResource("2_360jn")]([SubResource("Resource_k5mw3"), SubResource("Resource_yr2i8"), SubResource("Resource_h0vfp"), SubResource("Resource_t1dae"), SubResource("Resource_hgi1o")])
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lu5o2"]
+script = ExtResource("2_360jn")
+display_name = "Pillar Thrust"
+startup = 0.6
+active = 0.15
+recovery = 0.25
+chain_from = 99.0
+cancel_from = 99.0
+damage = 26.0
+posture_damage = 30.0
+hit_stun = 0.45
+lunge_distance = 2.4
+is_thrust = true
+weapon_set = &"katana_dagger"
+pose = &"thrust"
+
+[sub_resource type="Resource" id="Resource_audrp"]
+script = ExtResource("2_360jn")
+display_name = "Needle Behind the Pillar"
+startup = 0.22
+active = 0.08
+recovery = 0.6
+chain_from = 99.0
+cancel_from = 99.0
+damage = 14.0
+posture_damage = 18.0
+lunge_distance = 0.9
+weapon_set = &"katana_dagger"
+pose = &"stab_left"
+
+[sub_resource type="Resource" id="Resource_jnuda"]
+script = ExtResource("1_h74tq")
+display_name = "Needle Behind the Pillar"
+attacks = Array[ExtResource("2_360jn")]([SubResource("Resource_lu5o2"), SubResource("Resource_audrp")])
+max_range = 4.0
+weight = 2.5
+
+[sub_resource type="Resource" id="Resource_xvwd3"]
+script = ExtResource("2_360jn")
+display_name = "Descending Duty"
+startup = 0.85
+active = 0.12
+recovery = 0.2
+chain_from = 99.0
+cancel_from = 99.0
+damage = 30.0
+posture_damage = 34.0
+hit_stun = 0.45
+lunge_distance = 0.8
+weapon_set = &"katana_dagger"
+pose = &"overhead"
+
+[sub_resource type="Resource" id="Resource_mwwb0"]
+script = ExtResource("2_360jn")
+display_name = "Needle Under the Blade"
+startup = 0.25
+active = 0.08
+recovery = 0.6
+chain_from = 99.0
+cancel_from = 99.0
+damage = 14.0
+posture_damage = 18.0
+lunge_distance = 0.8
+weapon_set = &"katana_dagger"
+pose = &"stab_left"
+
+[sub_resource type="Resource" id="Resource_f210l"]
+script = ExtResource("1_h74tq")
+display_name = "Duty, Then the Needle"
+attacks = Array[ExtResource("2_360jn")]([SubResource("Resource_xvwd3"), SubResource("Resource_mwwb0")])
+weight = 2.0
+
+[sub_resource type="Resource" id="Resource_3m08d"]
+script = ExtResource("2_360jn")
+display_name = "First Hour"
+startup = 0.32
+recovery = 0.16
+chain_from = 99.0
+cancel_from = 99.0
+damage = 16.0
+posture_damage = 20.0
+lunge_distance = 0.6
+weapon_set = &"katana_dagger"
+
+[sub_resource type="Resource" id="Resource_30lui"]
+script = ExtResource("2_360jn")
+display_name = "Second Hour"
+startup = 0.26
+recovery = 0.16
+chain_from = 99.0
+cancel_from = 99.0
+damage = 16.0
+posture_damage = 20.0
+weapon_set = &"katana_dagger"
+swing_direction = -1
+
+[sub_resource type="Resource" id="Resource_41q8f"]
+script = ExtResource("2_360jn")
+display_name = "Third Hour"
+startup = 0.26
+recovery = 0.18
+chain_from = 99.0
+cancel_from = 99.0
+damage = 16.0
+posture_damage = 20.0
+weapon_set = &"katana_dagger"
+
+[sub_resource type="Resource" id="Resource_g33mv"]
+script = ExtResource("2_360jn")
+display_name = "Fourth Hour (ringing)"
+startup = 0.48
+active = 0.12
+recovery = 0.7
+chain_from = 99.0
+cancel_from = 99.0
+damage = 24.0
+posture_damage = 30.0
+hit_stun = 0.45
+lunge_distance = 0.9
+silences = true
+weapon_set = &"katana_dagger"
+pose = &"overhead"
+
+[sub_resource type="Resource" id="Resource_d7x5u"]
+script = ExtResource("1_h74tq")
+display_name = "The Hours, Hurried"
+attacks = Array[ExtResource("2_360jn")]([SubResource("Resource_3m08d"), SubResource("Resource_30lui"), SubResource("Resource_41q8f"), SubResource("Resource_g33mv")])
+weight = 1.5
+
+[sub_resource type="Resource" id="Resource_7k30c"]
+script = ExtResource("2_360jn")
+display_name = "Taking the Dead"
+startup = 0.85
+active = 0.15
+recovery = 0.9
+chain_from = 99.0
+cancel_from = 99.0
+damage = 32.0
+posture_damage = 0.0
+hit_stun = 0.9
+lunge_distance = 1.4
+undeflectable = true
+is_grab = true
+weapon_set = &"katana_dagger"
+pose = &"grab"
+
+[sub_resource type="Resource" id="Resource_grnfw"]
+script = ExtResource("1_h74tq")
+display_name = "Taking the Dead"
+attacks = Array[ExtResource("2_360jn")]([SubResource("Resource_7k30c")])
+max_range = 2.2
+weight = 0.6
+turtle_weight = 8.0
+
+[sub_resource type="Resource" id="Resource_20030"]
+script = ExtResource("2_360jn")
+display_name = "Takes Up the Bow"
+startup = 0.35
+active = 0.05
+recovery = 0.05
+chain_from = 99.0
+cancel_from = 99.0
+damage = 0.0
+posture_damage = 0.0
+hit_stun = 0.0
+lunge_distance = 0.0
+no_hit = true
+weapon_set = &"bow"
+pose = &"none"
+
+[sub_resource type="Resource" id="Resource_q27na"]
+script = ExtResource("2_360jn")
+display_name = "Quick Shot"
+startup = 0.5
+active = 0.05
+recovery = 0.12
+chain_from = 99.0
+cancel_from = 99.0
+damage = 14.0
+posture_damage = 12.0
+lunge_distance = 0.0
+projectile_speed = 26.0
+weapon_set = &"bow"
+pose = &"bow"
+
+[sub_resource type="Resource" id="Resource_evpe7"]
+script = ExtResource("2_360jn")
+display_name = "Quick Shot"
+startup = 0.42
+active = 0.05
+recovery = 0.45
+chain_from = 99.0
+cancel_from = 99.0
+damage = 14.0
+posture_damage = 12.0
+lunge_distance = 0.0
+projectile_speed = 26.0
+weapon_set = &"bow"
+pose = &"bow"
+
+[sub_resource type="Resource" id="Resource_hkpc8"]
+script = ExtResource("2_360jn")
+display_name = "Draws Wasurene"
+startup = 0.35
+active = 0.05
+recovery = 0.05
+chain_from = 99.0
+cancel_from = 99.0
+damage = 0.0
+posture_damage = 0.0
+hit_stun = 0.0
+lunge_distance = 0.0
+no_hit = true
+weapon_set = &"katana_dagger"
+pose = &"none"
+
+[sub_resource type="Resource" id="Resource_tgl2r"]
+script = ExtResource("1_h74tq")
+display_name = "Volley"
+attacks = Array[ExtResource("2_360jn")]([SubResource("Resource_20030"), SubResource("Resource_q27na"), SubResource("Resource_evpe7"), SubResource("Resource_hkpc8")])
+max_range = 30.0
+min_range = 6.0
+weight = 0.5
+retreat_weight = 7.0
+
+[sub_resource type="Resource" id="Resource_u6qsn"]
+script = ExtResource("2_360jn")
+display_name = "Toll Arrow (charged)"
+startup = 1.5
+active = 0.05
+recovery = 0.6
+chain_from = 99.0
+cancel_from = 99.0
+damage = 34.0
+posture_damage = 20.0
+hit_stun = 0.6
+lunge_distance = 0.0
+undeflectable = true
+projectile_speed = 30.0
+weapon_set = &"bow"
+pose = &"bow"
+
+[sub_resource type="Resource" id="Resource_iovea"]
+script = ExtResource("1_h74tq")
+display_name = "Toll Arrow"
+attacks = Array[ExtResource("2_360jn")]([SubResource("Resource_20030"), SubResource("Resource_u6qsn"), SubResource("Resource_hkpc8")])
+max_range = 30.0
+min_range = 8.0
+weight = 0.4
+retreat_weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sfl42"]
+script = ExtResource("2_360jn")
+display_name = "The Final Toll"
+startup = 1.2
+active = 0.05
+recovery = 0.8
+chain_from = 99.0
+cancel_from = 99.0
+damage = 38.0
+posture_damage = 90.0
+hit_stun = 0.7
+lunge_distance = -3.0
+perfect_only = true
+projectile_speed = 8.0
+weapon_set = &"katana_dagger"
+pose = &"toll"
+
+[sub_resource type="Resource" id="Resource_1nerk"]
+script = ExtResource("1_h74tq")
+display_name = "The Final Toll"
+attacks = Array[ExtResource("2_360jn")]([SubResource("Resource_sfl42")])
+max_range = 30.0
+weight = 0.6
+
+[resource]
+script = ExtResource("3_w21mu")
+display_name = "The Bell Warden"
+max_hp = 240.0
+max_posture = 320.0
+posture_regen_rate = 12.0
+deflect_chance = 0.45
+max_deflect_chance = 0.85
+block_chance = 0.45
+move_speed = 3.8
+circle_speed = 1.8
+circle_distance = 3.4
+alert_range = 11.0
+attack_turn_speed = 3.5
+cooldown_min = 0.5
+cooldown_max = 1.1
+recoil_time = 0.85
+patterns = Array[ExtResource("1_h74tq")]([SubResource("Resource_we26r"), SubResource("Resource_jnuda"), SubResource("Resource_f210l"), SubResource("Resource_d7x5u"), SubResource("Resource_grnfw"), SubResource("Resource_tgl2r"), SubResource("Resource_iovea"), SubResource("Resource_1nerk")])

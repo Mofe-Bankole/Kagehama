@@ -58,7 +58,16 @@ var _shown_hints: Dictionary = {}
 var _bound_slot: BladeSlot
 var _bound_enemy: Node
 var _was_dead: bool = false
+var _subtitle: Label
+var _subtitle_time: float = 0.0
+var _phase_title: Label
+var _phase_sub: Label
+var _phase_time: float = 0.0
+var _flash: ColorRect
+var _flash_tween: Tween
+var _cinematic: bool = false
 var _layout_size: Vector2 = Vector2.ZERO
+var _shown_bars: int = -1
 
 
 func _ready() -> void:
@@ -122,6 +131,31 @@ func _ready() -> void:
 	_fade.size = Vector2(1280, 720)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fade)
+	# Subtitles (speaker in caps, line in the serif).
+	_subtitle = _label("", SERIF, 26, Color(0.92, 0.9, 0.85))
+	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_subtitle.modulate.a = 0.0
+	add_child(_subtitle)
+	# Boss phase title card.
+	_phase_title = _label("", MINCHO, 64, Color(0.86, 0.62, 0.32))
+	_phase_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_phase_title.modulate.a = 0.0
+	add_child(_phase_title)
+	_phase_sub = _label("", SERIF_CAPS, 26, Color(0.85, 0.8, 0.7))
+	_phase_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_phase_sub.modulate.a = 0.0
+	add_child(_phase_sub)
+	_flash = ColorRect.new()
+	_flash.color = Color(0, 0, 0, 0)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_flash)
+	var events := get_node(^"/root/Events")
+	events.subtitle.connect(_on_subtitle)
+	events.boss_phase_changed.connect(_on_phase_changed)
+	events.screen_flash.connect(_on_flash)
+	events.cinematic_started.connect(func() -> void: _cinematic = true)
+	events.cinematic_ended.connect(func() -> void: _cinematic = false)
 	_status = _label(DEATH_TEXT, SERIF_CAPS, 64, Color(0.82, 0.78, 0.7))
 	_status.position = Vector2(0, 300)
 	_status.size = Vector2(1280, 90)
@@ -154,12 +188,25 @@ func _layout() -> void:
 	_fade.size = vs
 	_status.position = Vector2(0, vs.y * 0.5 - 60)
 	_status.size.x = vs.x
+	_subtitle.position = Vector2(vs.x * 0.15, vs.y - 230)
+	_subtitle.size = Vector2(vs.x * 0.7, 60)
+	_phase_title.position = Vector2(0, vs.y * 0.32)
+	_phase_title.size = Vector2(vs.x, 80)
+	_phase_sub.position = Vector2(0, vs.y * 0.32 + 82)
+	_phase_sub.size = Vector2(vs.x, 36)
+	_flash.size = vs
 
 
 func _process(delta: float) -> void:
 	_layout()
 	_hint_time = maxf(_hint_time - delta, 0.0)
 	_hint.modulate.a = clampf(_hint_time, 0.0, 1.0)
+	_subtitle_time = maxf(_subtitle_time - delta, 0.0)
+	_subtitle.modulate.a = clampf(_subtitle_time * 3.0, 0.0, 1.0)
+	_phase_time = maxf(_phase_time - delta, 0.0)
+	var pa := clampf(minf(_phase_time, 4.0 - _phase_time) * 1.5, 0.0, 1.0)
+	_phase_title.modulate.a = pa
+	_phase_sub.modulate.a = pa
 	var player := get_tree().get_first_node_in_group(&"player") as Player
 	if player == null:
 		return
@@ -185,6 +232,10 @@ func _process(delta: float) -> void:
 	_player_block.modulate.a = move_toward(_player_block.modulate.a, 0.0 if dead else 1.0, delta * 3.0)
 
 	var enemy := _nearest_enemy(player)
+	if _cinematic:
+		enemy = null
+	_player_block.visible = not _cinematic
+	_player_posture.visible = not _cinematic
 	_enemy_block.modulate.a = move_toward(_enemy_block.modulate.a, 1.0 if enemy else 0.0, delta * 3.0)
 	if enemy:
 		if enemy != _bound_enemy:
@@ -194,6 +245,10 @@ func _process(delta: float) -> void:
 			_enemy_block.queue_redraw()
 		var health := enemy.get_node(^"Health") as Health
 		var posture := enemy.get_node(^"Posture") as Posture
+		var bars: Variant = enemy.get(&"bars_left")
+		if bars != null and int(bars) != _shown_bars:
+			_shown_bars = int(bars)
+			_enemy_block.queue_redraw()
 		_enemy_hp.set_values(health.hp, health.max_hp)
 		_update_posture(_enemy_posture, posture)
 
@@ -223,6 +278,37 @@ func _draw_enemy_rules() -> void:
 	for sx: float in [-1.0, 1.0]:
 		var p := Vector2(cx + sx * (half + 4), y)
 		_enemy_block.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -3), p + Vector2(3, 0), p + Vector2(0, 3), p + Vector2(-3, 0)]), GILT)
+	# Health bars remaining (bosses): filled diamonds under the name.
+	var max_bars: Variant = _bound_enemy.get(&"max_bars") if _bound_enemy else null
+	if max_bars != null:
+		for i in int(max_bars):
+			var p := Vector2(cx - (int(max_bars) - 1) * 9.0 + i * 18.0, 83.0)
+			var pts := PackedVector2Array([p + Vector2(0, -5), p + Vector2(5, 0), p + Vector2(0, 5), p + Vector2(-5, 0)])
+			if i < _shown_bars:
+				_enemy_block.draw_colored_polygon(pts, Color(0.75, 0.15, 0.12))
+			pts.append(pts[0])
+			_enemy_block.draw_polyline(pts, GILT, 1.0, true)
+
+
+func _on_subtitle(speaker: String, text: String, seconds: float) -> void:
+	_subtitle.text = ("%s\n%s" % [speaker, text]) if speaker != "" else text
+	_subtitle.text = text
+	_subtitle_time = seconds
+
+
+func _on_phase_changed(_phase: int, title: String, sub: String) -> void:
+	_phase_title.text = title
+	_phase_sub.text = sub.to_upper()
+	_phase_time = 4.0
+
+
+func _on_flash(color: Color, hold: float, fade: float) -> void:
+	if _flash_tween:
+		_flash_tween.kill()
+	_flash.color = color
+	_flash_tween = create_tween()
+	_flash_tween.tween_interval(hold)
+	_flash_tween.tween_property(_flash, "color:a", 0.0, fade)
 
 
 func _bind_blade(slot: BladeSlot) -> void:

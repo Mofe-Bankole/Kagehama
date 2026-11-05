@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/courtyard.tscn" id="1_courtyard"]
+[ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://actors/boss/bell_warden.tscn" id="3_warden"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="5_overlay"]
+[ext_resource type="Script" path="res://actors/boss/boss_music.gd" id="6_music"]
+[ext_resource type="Script" path="res://world/estate/arena_mood.gd" id="7_mood"]
+[ext_resource type="PackedScene" path="res://assets/environment/japanese_shrine/GLTF/ShrineGrounds/SC_Shrine_Gnd_Lantern_Kasuga_2m.gltf" id="8_lantern"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_bell"]
+albedo_color = Color(0.3, 0.22, 0.14, 1)
+metallic = 0.75
+roughness = 0.5
+
+[sub_resource type="CylinderMesh" id="Mesh_bell"]
+material = SubResource("Mat_bell")
+top_radius = 0.75
+bottom_radius = 1.25
+height = 2.6
+radial_segments = 20
+rings = 2
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.14, 0.1, 0.08, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+material = SubResource("Mat_wood")
+size = Vector3(0.4, 5.2, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_beam"]
+material = SubResource("Mat_wood")
+size = Vector3(4.6, 0.45, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_crack"]
+albedo_color = Color(0.02, 0.015, 0.01, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_crack"]
+material = SubResource("Mat_crack")
+size = Vector3(0.06, 1.7, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape_bell"]
+size = Vector3(4.8, 5.2, 2.6)
+
+[node name="WardenArena" type="Node"]
+
+[node name="Courtyard" parent="." instance=ExtResource("1_courtyard")]
+
+[node name="GreatBell" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -12)
+
+[node name="PostL" type="MeshInstance3D" parent="GreatBell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 2.6, 0)
+mesh = SubResource("Mesh_post")
+
+[node name="PostR" type="MeshInstance3D" parent="GreatBell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 2.6, 0)
+mesh = SubResource("Mesh_post")
+
+[node name="Beam" type="MeshInstance3D" parent="GreatBell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.1, 0)
+mesh = SubResource("Mesh_beam")
+
+[node name="Bell" type="MeshInstance3D" parent="GreatBell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+mesh = SubResource("Mesh_bell")
+
+[node name="Crack" type="MeshInstance3D" parent="GreatBell/Bell"]
+transform = Transform3D(0.96, 0.28, 0, -0.28, 0.96, 0, 0, 0, 1, 0.25, -0.35, 1.08)
+mesh = SubResource("Mesh_crack")
+
+[node name="Blocker" type="StaticBody3D" parent="GreatBell"]
+
+[node name="Shape" type="CollisionShape3D" parent="GreatBell/Blocker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+shape = SubResource("Shape_bell")
+
+[node name="LanternL" parent="." instance=ExtResource("8_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.5, -10.6)
+
+[node name="LanternR" parent="." instance=ExtResource("8_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.5, -10.6)
+
+[node name="GlowL" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 1.95, -10.6)
+light_color = Color(1, 0.6, 0.28, 1)
+light_energy = 1.4
+omni_range = 7.0
+
+[node name="GlowR" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.95, -10.6)
+light_color = Color(1, 0.6, 0.28, 1)
+light_energy = 1.4
+omni_range = 7.0
+
+[node name="Mood" type="Node" parent="." node_paths=PackedStringArray("courtyard")]
+script = ExtResource("7_mood")
+courtyard = NodePath("../Courtyard")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11)
+
+[node name="BellWarden" parent="." instance=ExtResource("3_warden")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -6)
+
+[node name="CinematicCamera" type="Camera3D" parent="." groups=["cinematic_camera"]]
+fov = 50.0
+
+[node name="BossMusic" type="Node" parent="."]
+script = ExtResource("6_music")
+
+[node name="HUD" parent="." instance=ExtResource("4_hud")]
+
+[node name="DebugOverlay" parent="." instance=ExtResource("5_overlay")]

@@ -1,0 +1,355 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://combat/data/attack_pattern.gd" id="1_xk80f"]
+[ext_resource type="Script" path="res://combat/data/attack_data.gd" id="2_dwtyn"]
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="3_o4bjq"]
+
+[sub_resource type="Resource" id="Resource_0a8ox"]
+script = ExtResource("2_dwtyn")
+display_name = "Measured Cut"
+startup = 0.55
+active = 0.12
+recovery = 0.6
+chain_from = 99.0
+cancel_from = 99.0
+damage = 22.0
+posture_damage = 26.0
+hit_stun = 0.35
+lunge_distance = 1.0
+
+[sub_resource type="Resource" id="Resource_qrs6i"]
+script = ExtResource("1_xk80f")
+display_name = "Measured Cut"
+attacks = Array[ExtResource("2_dwtyn")]([SubResource("Resource_0a8ox")])
+max_range = 2.8
+weight = 3.0
+
+[sub_resource type="Resource" id="Resource_hgrcu"]
+script = ExtResource("2_dwtyn")
+display_name = "Returning Cut"
+startup = 0.4
+active = 0.12
+recovery = 0.55
+chain_from = 99.0
+cancel_from = 99.0
+damage = 20.0
+posture_damage = 24.0
+hit_stun = 0.35
+lunge_distance = 0.7
+swing_direction = -1
+
+[sub_resource type="Resource" id="Resource_6i0w2"]
+script = ExtResource("1_xk80f")
+display_name = "Cut and Return"
+attacks = Array[ExtResource("2_dwtyn")]([SubResource("Resource_0a8ox"), SubResource("Resource_hgrcu")])
+max_range = 2.8
+weight = 3.0
+
+[sub_resource type="Resource" id="Resource_d8blo"]
+script = ExtResource("2_dwtyn")
+display_name = "Descending Duty"
+startup = 1.0
+active = 0.12
+recovery = 0.7
+chain_from = 99.0
+cancel_from = 99.0
+damage = 30.0
+posture_damage = 34.0
+hit_stun = 0.45
+lunge_distance = 0.8
+pose = &"overhead"
+
+[sub_resource type="Resource" id="Resource_a81dn"]
+script = ExtResource("1_xk80f")
+display_name = "Descending Duty"
+attacks = Array[ExtResource("2_dwtyn")]([SubResource("Resource_d8blo")])
+weight = 2.0
+
+[sub_resource type="Resource" id="Resource_wdtvm"]
+script = ExtResource("2_dwtyn")
+display_name = "The Hour Bows"
+startup = 0.7
+active = 0.05
+recovery = 0.05
+chain_from = 99.0
+cancel_from = 99.0
+damage = 0.0
+posture_damage = 0.0
+hit_stun = 0.0
+lunge_distance = -0.6
+no_hit = true
+pose = &"bow_ritual"
+
+[sub_resource type="Resource" id="Resource_lvit1"]
+script = ExtResource("2_dwtyn")
+display_name = "First Hour"
+startup = 0.38
+recovery = 0.18
+chain_from = 99.0
+cancel_from = 99.0
+damage = 16.0
+posture_damage = 20.0
+lunge_distance = 0.6
+
+[sub_resource type="Resource" id="Resource_0b0at"]
+script = ExtResource("2_dwtyn")
+display_name = "Second Hour"
+startup = 0.3
+recovery = 0.18
+chain_from = 99.0
+cancel_from = 99.0
+damage = 16.0
+posture_damage = 20.0
+swing_direction = -1
+
+[sub_resource type="Resource" id="Resource_062jt"]
+script = ExtResource("2_dwtyn")
+display_name = "Third Hour"
+startup = 0.3
+recovery = 0.2
+chain_from = 99.0
+cancel_from = 99.0
+damage = 16.0
+posture_damage = 20.0
+
+[sub_resource type="Resource" id="Resource_a1rd3"]
+script = ExtResource("2_dwtyn")
+display_name = "Fourth Hour (ringing)"
+startup = 0.55
+active = 0.12
+recovery = 0.75
+chain_from = 99.0
+cancel_from = 99.0
+damage = 24.0
+posture_damage = 30.0
+hit_stun = 0.45
+lunge_distance = 0.9
+silences = true
+pose = &"overhead"
+
+[sub_resource type="Resource" id="Resource_32j2s"]
+script = ExtResource("1_xk80f")
+display_name = "The Four Strikes of the Hour"
+attacks = Array[ExtResource("2_dwtyn")]([SubResource("Resource_wdtvm"), SubResource("Resource_lvit1"), SubResource("Resource_0b0at"), SubResource("Resource_062jt"), SubResource("Resource_a1rd3")])
+weight = 2.0
+
+[sub_resource type="Resource" id="Resource_64la0"]
+script = ExtResource("2_dwtyn")
+display_name = "Pillar Thrust"
+startup = 0.7
+active = 0.15
+recovery = 0.75
+chain_from = 99.0
+cancel_from = 99.0
+damage = 26.0
+posture_damage = 30.0
+hit_stun = 0.45
+lunge_distance = 2.2
+is_thrust = true
+pose = &"thrust"
+
+[sub_resource type="Resource" id="Resource_cyvvx"]
+script = ExtResource("1_xk80f")
+display_name = "Pillar Thrust"
+attacks = Array[ExtResource("2_dwtyn")]([SubResource("Resource_64la0")])
+max_range = 4.2
+weight = 2.0
+
+[sub_resource type="Resource" id="Resource_cir2i"]
+script = ExtResource("2_dwtyn")
+display_name = "Taking the Dead"
+startup = 0.85
+active = 0.15
+recovery = 0.9
+chain_from = 99.0
+cancel_from = 99.0
+damage = 32.0
+posture_damage = 0.0
+hit_stun = 0.9
+lunge_distance = 1.4
+undeflectable = true
+is_grab = true
+pose = &"grab"
+
+[sub_resource type="Resource" id="Resource_rnntu"]
+script = ExtResource("1_xk80f")
+display_name = "Taking the Dead"
+attacks = Array[ExtResource("2_dwtyn")]([SubResource("Resource_cir2i")])
+max_range = 2.2
+weight = 0.6
+turtle_weight = 6.0
+
+[sub_resource type="Resource" id="Resource_f62h2"]
+script = ExtResource("2_dwtyn")
+display_name = "Measured Cut"
+startup = 0.45
+active = 0.12
+recovery = 0.25
+chain_from = 99.0
+cancel_from = 99.0
+damage = 18.0
+posture_damage = 22.0
+lunge_distance = 0.8
+
+[sub_resource type="Resource" id="Resource_57nvs"]
+script = ExtResource("2_dwtyn")
+display_name = "Hidden Needle"
+startup = 0.24
+active = 0.08
+recovery = 0.55
+chain_from = 99.0
+cancel_from = 99.0
+damage = 14.0
+posture_damage = 18.0
+lunge_distance = 0.9
+weapon_set = &"katana_dagger"
+pose = &"stab_left"
+
+[sub_resource type="Resource" id="Resource_tp6ju"]
+script = ExtResource("2_dwtyn")
+display_name = "Returns the Needle"
+startup = 0.3
+active = 0.05
+recovery = 0.05
+chain_from = 99.0
+cancel_from = 99.0
+damage = 0.0
+posture_damage = 0.0
+hit_stun = 0.0
+lunge_distance = 0.0
+no_hit = true
+pose = &"none"
+
+[sub_resource type="Resource" id="Resource_oitim"]
+script = ExtResource("1_xk80f")
+display_name = "Hidden Needle"
+attacks = Array[ExtResource("2_dwtyn")]([SubResource("Resource_f62h2"), SubResource("Resource_57nvs"), SubResource("Resource_tp6ju")])
+weight = 2.0
+
+[sub_resource type="Resource" id="Resource_ndopt"]
+script = ExtResource("2_dwtyn")
+display_name = "Feigned Duty"
+startup = 0.42
+active = 0.05
+recovery = 0.0
+chain_from = 99.0
+cancel_from = 99.0
+damage = 0.0
+posture_damage = 0.0
+hit_stun = 0.0
+lunge_distance = 0.2
+no_hit = true
+weapon_set = &"katana_dagger"
+pose = &"overhead"
+
+[sub_resource type="Resource" id="Resource_y7va0"]
+script = ExtResource("2_dwtyn")
+display_name = "Needle After the Feint"
+startup = 0.3
+active = 0.08
+recovery = 0.6
+chain_from = 99.0
+cancel_from = 99.0
+damage = 16.0
+posture_damage = 20.0
+hit_stun = 0.35
+lunge_distance = 1.0
+weapon_set = &"katana_dagger"
+pose = &"stab_left"
+
+[sub_resource type="Resource" id="Resource_xtmy0"]
+script = ExtResource("2_dwtyn")
+display_name = "Returns the Needle"
+startup = 0.3
+active = 0.05
+recovery = 0.05
+chain_from = 99.0
+cancel_from = 99.0
+damage = 0.0
+posture_damage = 0.0
+hit_stun = 0.0
+lunge_distance = 0.0
+no_hit = true
+pose = &"none"
+
+[sub_resource type="Resource" id="Resource_3ctcm"]
+script = ExtResource("1_xk80f")
+display_name = "Feigned Duty"
+attacks = Array[ExtResource("2_dwtyn")]([SubResource("Resource_ndopt"), SubResource("Resource_y7va0"), SubResource("Resource_xtmy0")])
+max_range = 2.4
+weight = 1.2
+
+[sub_resource type="Resource" id="Resource_5ug1w"]
+script = ExtResource("2_dwtyn")
+display_name = "Takes Up the Bow"
+startup = 0.5
+active = 0.05
+recovery = 0.05
+chain_from = 99.0
+cancel_from = 99.0
+damage = 0.0
+posture_damage = 0.0
+hit_stun = 0.0
+lunge_distance = 0.0
+no_hit = true
+weapon_set = &"bow"
+pose = &"none"
+
+[sub_resource type="Resource" id="Resource_4gb07"]
+script = ExtResource("2_dwtyn")
+display_name = "Aimed Shot"
+startup = 0.85
+active = 0.05
+recovery = 0.45
+chain_from = 99.0
+cancel_from = 99.0
+damage = 16.0
+posture_damage = 14.0
+lunge_distance = 0.0
+projectile_speed = 24.0
+weapon_set = &"bow"
+pose = &"bow"
+
+[sub_resource type="Resource" id="Resource_v2xx3"]
+script = ExtResource("2_dwtyn")
+display_name = "Draws Wasurene"
+startup = 0.4
+active = 0.05
+recovery = 0.05
+chain_from = 99.0
+cancel_from = 99.0
+damage = 0.0
+posture_damage = 0.0
+hit_stun = 0.0
+lunge_distance = 0.0
+no_hit = true
+pose = &"none"
+
+[sub_resource type="Resource" id="Resource_86xsy"]
+script = ExtResource("1_xk80f")
+display_name = "The Bow"
+attacks = Array[ExtResource("2_dwtyn")]([SubResource("Resource_5ug1w"), SubResource("Resource_4gb07"), SubResource("Resource_v2xx3")])
+max_range = 30.0
+min_range = 7.0
+weight = 0.6
+retreat_weight = 6.0
+
+[resource]
+script = ExtResource("3_o4bjq")
+display_name = "The Bell Warden"
+max_hp = 220.0
+max_posture = 260.0
+posture_regen_rate = 11.0
+deflect_chance = 0.4
+max_deflect_chance = 0.85
+block_chance = 0.45
+move_speed = 3.0
+circle_speed = 1.3
+circle_distance = 4.0
+alert_range = 11.0
+attack_turn_speed = 3.5
+cooldown_min = 1.0
+cooldown_max = 1.8
+recoil_time = 0.9
+recover_time = 0.55
+patterns = Array[ExtResource("1_xk80f")]([SubResource("Resource_qrs6i"), SubResource("Resource_6i0w2"), SubResource("Resource_a81dn"), SubResource("Resource_32j2s"), SubResource("Resource_cyvvx"), SubResource("Resource_rnntu"), SubResource("Resource_oitim"), SubResource("Resource_3ctcm"), SubResource("Resource_86xsy")])

@@ -4,3 +4,12 @@ extends Node
 signal player_died
 ## Enemies reset to their spawn when this fires (placeholder for checkpoints).
 signal player_respawned
+## Show a subtitle line (speaker may be empty) for `seconds`.
+signal subtitle(speaker: String, text: String, seconds: float)
+## A boss changed phase; the HUD shows the title.
+signal boss_phase_changed(phase: int, title: String, subtitle_text: String)
+## Scripted sequence: the player is locked and protected until it ends.
+signal cinematic_started
+signal cinematic_ended
+## Full-screen colour flash: hold, then fade out.
+signal screen_flash(color: Color, hold: float, fade: float)

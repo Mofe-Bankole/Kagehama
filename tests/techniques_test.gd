@@ -120,7 +120,7 @@ func _run() -> void:
 	await wait_runner_done()
 	p.blade_slot.resonance_ended.disconnect(cb)
 	check("heavy while Yoin rings is the Answering Cut", used3 == p.answering_cut, used3.display_name if used3 else "none")
-	check("Answering Cut reaches 3.2 m and carries double resonance", e.posture.is_broken or e.posture.value - ep2 >= 40.0, "posture +%.1f broken=%s" % [e.posture.value - ep2, e.posture.is_broken])
+	check("Answering Cut reaches 3.2 m and carries 1.5x resonance", e.posture.is_broken or e.posture.value - ep2 >= 40.0, "posture +%.1f broken=%s" % [e.posture.value - ep2, e.posture.is_broken])
 	check("Answering Cut releases the ring", ended == [&"released"], str(ended))
 
 	# A normal light strike still carries exactly the x1 bonus.

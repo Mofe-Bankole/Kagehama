@@ -16,5 +16,5 @@ hit_stun = 0.5
 lunge_distance = 1.2
 pose = &"iai"
 undeflectable = true
-resonance_multiplier = 2.0
+resonance_multiplier = 1.5
 reach = 1.8

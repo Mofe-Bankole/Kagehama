@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://actors/enemies/enemy_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://actors/boss/bell_warden.gd" id="2_script"]
+[ext_resource type="Resource" path="res://actors/boss/warden_phase1.tres" id="3_p1"]
+[ext_resource type="Resource" path="res://actors/boss/warden_phase2.tres" id="4_p2"]
+[ext_resource type="PackedScene" path="res://actors/boss/arrow.tscn" id="5_arrow"]
+[ext_resource type="PackedScene" path="res://actors/boss/toll_wave.tscn" id="6_wave"]
+[ext_resource type="PackedScene" path="res://assets/characters/warden/warden_visual.tscn" id="7_visual"]
+[ext_resource type="Script" path="res://assets/characters/character_animator.gd" id="8_animator"]
+[ext_resource type="Resource" path="res://actors/boss/transition_toll.tres" id="9_toll"]
+
+[node name="BellWarden" node_paths=PackedStringArray("arms", "pose_modifier") instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+phase_two_data = ExtResource("4_p2")
+arrow_scene = ExtResource("5_arrow")
+wave_scene = ExtResource("6_wave")
+arms = NodePath("Visual/WardenVisual/Arms")
+pose_modifier = NodePath("Visual/WardenVisual/Model/Samurai_metarig/GeneralSkeleton/CombatPose")
+transition_toll = ExtResource("9_toll")
+data = ExtResource("3_p1")
+
+[node name="Body" parent="Visual" index="0"]
+visible = false
+
+[node name="Shoulders" parent="Visual" index="1"]
+visible = false
+
+[node name="Hat" parent="Visual" index="2"]
+visible = false
+
+[node name="Sword" parent="Visual/SwordPivot" index="0"]
+visible = false
+
+[node name="WardenVisual" parent="Visual" instance=ExtResource("7_visual")]
+
+[node name="FinisherPrompt" parent="." index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+
+[node name="CharacterAnimator" type="Node" parent="." node_paths=PackedStringArray("fighter", "anim_player", "pose", "fall_root")]
+script = ExtResource("8_animator")
+fighter = NodePath("..")
+anim_player = NodePath("../Visual/WardenVisual/AnimationPlayer")
+pose = NodePath("../Visual/WardenVisual/Model/Samurai_metarig/GeneralSkeleton/CombatPose")
+fall_root = NodePath("../Visual")
+animate_death = false

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/data/attack_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Strikes the Bell (transition)"
+startup = 0.9
+active = 0.05
+recovery = 0.6
+chain_from = 99.0
+cancel_from = 99.0
+damage = 0.0
+posture_damage = 0.0
+hit_stun = 0.0
+lunge_distance = 0.0
+no_hit = true
+pose = &"toll"
+weapon_set = &"katana"
