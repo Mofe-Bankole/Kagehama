@@ -21,8 +21,12 @@ extends Resource
 @export var attacking_damage_scale: float = 0.5
 
 @export_group("Movement")
-@export var move_speed: float = 3.2
-@export var circle_speed: float = 1.6
+## Walking approach (m/s). Circling is a slow, cautious walk.
+@export var move_speed: float = 1.8
+@export var circle_speed: float = 1.0
+## Runs to close distance beyond run_distance (0 = never runs).
+@export var run_speed: float = 4.0
+@export var run_distance: float = 8.0
 @export var circle_distance: float = 3.2
 @export var alert_range: float = 12.0
 @export var turn_speed: float = 7.0

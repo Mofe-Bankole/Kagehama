@@ -34,4 +34,7 @@ turtle_weight = 12.0
 [resource]
 script = ExtResource("8_ll51j")
 display_name = "Corrupted Retainer"
+move_speed = 1.8
+circle_speed = 0.95
+run_speed = 4.2
 patterns = Array[ExtResource("1_2uspk")]([SubResource("Resource_65wlb"), SubResource("Resource_xjy2e"), SubResource("Resource_bxrki")])

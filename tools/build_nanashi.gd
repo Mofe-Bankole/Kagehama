@@ -309,7 +309,8 @@ func _shrine() -> void:
 		_box(g, Transform3D(Basis(), Vector3(side * (1.5 + w * 0.5), TERRACE_Y * 0.5, foot - 6.0 - 0.0 + 0.4)), Vector3(w, TERRACE_Y, 0.8), STONE)
 		_collider(vroot, "TerraceWall", Transform3D(Basis(), Vector3(side * (1.5 + w * 0.5), TERRACE_Y * 0.5, foot - 6.0 + 0.4)), Vector3(w, TERRACE_Y, 0.8))
 	_box(g, Transform3D(Basis(), Vector3(0, TERRACE_Y - 0.05, tz)), Vector3(BOUND_X * 2, 0.1, absf(depth)), EARTH.darkened(0.15))
-	_collider(vroot, "Terrace", Transform3D(Basis(), Vector3(0, TERRACE_Y * 0.5, tz - 0.4)), Vector3(BOUND_X * 2, TERRACE_Y, absf(depth) - 0.8))
+	# Front edge meets the top of the stair ramp exactly (no gap to fall into).
+	_collider(vroot, "Terrace", Transform3D(Basis(), Vector3(0, TERRACE_Y * 0.5, tz)), Vector3(BOUND_X * 2, TERRACE_Y, absf(depth)))
 	# Broken torii at the foot of the approach, off to the west side.
 	_place(SHRINE + "ShrineRuin/SC_Shrine_Ruin_Torii_Broken_5m.gltf", Vector3(-4.6, 0, foot + 1.2), 8, 1.0, Vector3(5.0, 5.2, 3.0), Vector3.ZERO, 0.0, null, Vector3(-0.6, 0, 0))
 	# Two lanterns: one toppled, one still burning. No one is here to tend it.

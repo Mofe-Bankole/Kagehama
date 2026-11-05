@@ -31,6 +31,12 @@ func _initialize() -> void:
 			var path := String(anim.track_get_path(t))
 			anim.track_set_path(t, NodePath(path.replace("%GeneralSkeleton", SKELETON_PATH)))
 			if anim.track_get_type(t) == Animation.TYPE_POSITION_3D and path.ends_with(":Hips"):
+				# Natural stride speed, in hips-height units per second. The
+				# animator multiplies by each body's size to match playback to
+				# ground speed (no foot sliding).
+				var p0: Vector3 = anim.position_track_interpolate(t, 0.0)
+				var p1: Vector3 = anim.position_track_interpolate(t, anim.length)
+				lib.set_meta(clip_name + "_stride", Vector2(p1.x - p0.x, p1.z - p0.z).length() / anim.length)
 				_strip_travel(anim, t)
 		anim.loop_mode = Animation.LOOP_LINEAR if spec[1] else Animation.LOOP_NONE
 		lib.add_animation(clip_name, anim)

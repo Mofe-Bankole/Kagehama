@@ -98,10 +98,12 @@ func _physics_process(delta: float) -> void:
 				state = Mode.IDLE
 			else:
 				_face(player, data.turn_speed, delta)
-				if _distance(player) <= _pattern.max_range:
+				var d := _distance(player)
+				if d <= _pattern.max_range:
 					_start_pattern()
 				else:
-					_move_toward(player, data.move_speed)
+					var far := data.run_speed > 0.0 and d > data.run_distance
+					_move_toward(player, data.run_speed if far else data.move_speed)
 		Mode.ATTACK:
 			_update_attack(player, delta)
 		Mode.RECOVER, Mode.RECOIL, Mode.STAGGER:

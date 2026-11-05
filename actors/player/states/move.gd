@@ -14,9 +14,8 @@ func physics_update(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed(&"sprint_toggle"):
 		player.sprint_latched = true
-	var sprinting := player.sprint_latched or Input.is_action_pressed(&"sprint")
-	var speed := player.sprint_speed if sprinting else player.walk_speed
-	player.move(direction, speed, delta)
+	var speed := player.speed_for_mode(player.get_move_mode())
+	player.move(direction.normalized(), speed, delta)
 	if player.is_strafing():
 		player.face_toward(player.lock_on.target.global_position, delta)
 	else:

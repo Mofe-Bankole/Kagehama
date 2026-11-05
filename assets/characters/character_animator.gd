@@ -24,9 +24,10 @@ extends Node
 ## Clip for standing still out of combat. The Bell Warden uses "stance":
 ## he never idles or looks around.
 @export var idle_clip: StringName = &"idle"
-## Walk clip covers this speed at scale 1; run clip likewise.
-@export var walk_clip_speed: float = 1.5
-@export var run_clip_speed: float = 5.0
+## Above this ground speed (m/s) the run clip plays; below it the walk clip.
+@export var run_threshold: float = 2.3
+## Below this, out of combat, the walk is a cautious slow walk.
+@export var slow_threshold: float = 1.3
 ## Roll section of "falling to roll" used for the dodge.
 @export var roll_start: float = 0.25
 @export var roll_speed: float = 2.0
@@ -58,15 +59,20 @@ func _process(delta: float) -> void:
 		_enter(state)
 	_update_carrier(state, in_combat, delta)
 	var speed := Vector2(fighter.velocity.x, fighter.velocity.z).length()
-	if state == &"dead" or state == &"dodge":
+	if state == &"dead" or state == &"dodge" or state == &"finale":
+		pose.caution = move_toward(pose.caution, 0.0, delta * 4.0)
 		return
 	var combat := state in [&"guard", &"attack", &"hit", &"broken"] or in_combat
-	if speed > 3.2:
-		_play(&"run", clampf(speed / run_clip_speed, 0.8, 1.6))
-	elif speed > 0.4:
-		_play(&"guard_walk" if combat else &"walk", clampf(speed / walk_clip_speed, 0.7, 1.8))
+	# Playback rate = ground speed / the clip's stride speed for this body,
+	# so feet stay planted at every speed.
+	if speed > run_threshold:
+		_play(&"run", clampf(speed / _stride(&"run"), 0.6, 2.4))
+	elif speed > 0.15:
+		_play(&"guard_walk" if combat else &"walk", clampf(speed / _stride(&"walk"), 0.4, 2.2))
 	else:
 		_play(&"stance" if combat else idle_clip, 1.0)
+	var cautious := not combat and speed > 0.15 and speed < slow_threshold
+	pose.caution = move_toward(pose.caution, 1.0 if cautious else 0.0, delta * 3.0)
 
 
 func _update_carrier(state: StringName, in_combat: bool, delta: float) -> void:
@@ -93,6 +99,15 @@ func _update_carrier(state: StringName, in_combat: bool, delta: float) -> void:
 		_last_attack = attack
 		if attack and attack.pose == &"iai":
 			carrier.iai()
+
+
+## The clip's natural ground speed (m/s) on this body.
+func _stride(clip: StringName) -> float:
+	var lib := anim_player.get_animation_library(&"")
+	var units: float = lib.get_meta(String(clip) + "_stride", 1.7 if clip == &"walk" else 4.6)
+	var sk := pose.get_skeleton()
+	var body := sk.motion_scale * sk.global_basis.get_scale().x if sk else 0.6
+	return maxf(units * body, 0.1)
 
 
 func _enter(state: StringName) -> void:

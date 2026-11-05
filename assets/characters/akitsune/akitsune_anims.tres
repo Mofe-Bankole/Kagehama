@@ -1843,3 +1843,7 @@ _data = {
 &"stance": SubResource("Animation_bkn8q"),
 &"walk": SubResource("Animation_o73v6")
 }
+metadata/idle_stride = 0.0005336381
+metadata/walk_stride = 1.7437991403764292
+metadata/run_stride = 4.637735
+metadata/roll_stride = 1.633221043480767

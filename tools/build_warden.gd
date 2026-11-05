@@ -23,8 +23,10 @@ func _initialize() -> void:
 	p1.deflect_chance = 0.4
 	p1.block_chance = 0.45
 	p1.max_deflect_chance = 0.85
-	p1.move_speed = 3.0
-	p1.circle_speed = 1.3
+	# The Guardian never hurries: a measured slow walk, no running.
+	p1.move_speed = 1.15
+	p1.circle_speed = 0.85
+	p1.run_speed = 0.0
 	p1.circle_distance = 4.0
 	p1.alert_range = 11.0
 	p1.cooldown_min = 1.0
@@ -84,8 +86,10 @@ func _initialize() -> void:
 	p2.cooldown_max = 1.1
 	p2.recover_time = 0.45
 	p2.recoil_time = 0.85
-	p2.move_speed = 3.8
-	p2.circle_speed = 1.8
+	p2.move_speed = 2.0
+	p2.circle_speed = 1.4
+	p2.run_speed = 4.6
+	p2.run_distance = 7.0
 	p2.circle_distance = 3.4
 	p2.deflect_chance = 0.45
 	var kd := &"katana_dagger"

@@ -14,8 +14,13 @@ const FINISHER_RANGE := 1.7
 ## Stagger after one of our attacks is deflected.
 const RECOIL_TIME := 0.45
 
-@export var walk_speed: float = 4.5
-@export var sprint_speed: float = 7.5
+## Movement modes (m/s). Slow walk plays the walk clip at its natural rate;
+## walk is the default; run needs the run control.
+@export var slow_walk_speed: float = 1.05
+@export var walk_speed: float = 1.6
+@export var sprint_speed: float = 5.0
+## Stick tilt below this walks slowly (analog slow walk).
+@export var slow_tilt: float = 0.55
 ## m/s^2. High values make starts and stops crisp (7.5 m/s stops in 0.09 s).
 @export var acceleration: float = 60.0
 @export var deceleration: float = 80.0
@@ -23,7 +28,7 @@ const RECOIL_TIME := 0.45
 @export var turn_speed: float = 14.0
 
 @export_group("Combat")
-@export var guard_walk_speed: float = 2.0
+@export var guard_walk_speed: float = 1.1
 @export var dodge_speed: float = 10.0
 @export var dodge_duration: float = 0.4
 @export var dodge_iframes: float = 0.2
@@ -97,6 +102,25 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= _gravity * delta
 	state_machine.physics_update(delta)
 	move_and_slide()
+
+
+## Movement mode from input: &"slow", &"walk" or &"run".
+func get_move_mode() -> StringName:
+	if sprint_latched or Input.is_action_pressed(&"sprint"):
+		return &"run"
+	var tilt := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back").length()
+	if Input.is_action_pressed(&"slow_walk") or tilt < slow_tilt:
+		return &"slow"
+	return &"walk"
+
+
+func speed_for_mode(mode: StringName) -> float:
+	match mode:
+		&"run":
+			return sprint_speed
+		&"slow":
+			return slow_walk_speed
+	return walk_speed
 
 
 ## Camera-relative movement direction from the Input Map, length 0..1.

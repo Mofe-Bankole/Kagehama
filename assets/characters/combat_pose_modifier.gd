@@ -19,6 +19,8 @@ var posture: Posture
 var ready_weight: float = 0.0
 var hit_weight: float = 0.0
 var reach_hip: float = 0.0
+## 0..1: cautious slow walk (lean, hand hovering near the hilt).
+var caution: float = 0.0
 ## Left hand joins the sword grip (false while it holds a dagger or bow).
 var two_handed: bool = true
 ## Finale (Bell Warden): kneel, then hands to the abdomen, then bow forward.
@@ -54,7 +56,7 @@ func _process_modification() -> void:
 
 	# Torso.
 	var pitch: float = deg_to_rad(slump_deg + 28.0 * _broken_w - 18.0 * hit_weight) + float(pose.pitch) * _swing_w
-	pitch += deg_to_rad(40.0) * bow_forward
+	pitch += deg_to_rad(40.0) * bow_forward + deg_to_rad(8.0) * caution * (1.0 - _swing_w)
 	var chest := sk.find_bone("Chest")
 	if chest >= 0:
 		var g := sk.get_bone_global_pose(chest)
@@ -78,9 +80,10 @@ func _process_modification() -> void:
 			_aim(sk, "LeftLowerArm", "LeftHand", pose.l_fore, arm_w)
 		elif two_handed:
 			_join_grip(sk, arm_w * 0.85)
-	if reach_hip > 0.0:
-		_aim(sk, "RightUpperArm", "RightLowerArm", Vector3(0.3, -0.75, 0.45), reach_hip)
-		_aim(sk, "RightLowerArm", "RightHand", Vector3(0.85, -0.35, 0.05), reach_hip)
+	var hip := maxf(reach_hip, caution * 0.45 * (1.0 - arm_w))
+	if hip > 0.0:
+		_aim(sk, "RightUpperArm", "RightLowerArm", Vector3(0.3, -0.75, 0.45), hip)
+		_aim(sk, "RightLowerArm", "RightHand", Vector3(0.85, -0.35, 0.05), hip)
 	if ritual > 0.0:
 		# Both hands drawn in to the abdomen, holding the blade point-inward.
 		_aim(sk, "RightUpperArm", "RightLowerArm", Vector3(-0.25, -0.75, 0.6), ritual)
