@@ -424,6 +424,32 @@ static func motes(parent: Node, at: Vector3) -> void:
 		tween.chain().tween_callback(mi.queue_free)
 
 
+## Seamless wind loop for the menu: two layers of filtered noise with a
+## slow swell (loop points are matched by cross-fading the ends).
+static func wind_loop() -> AudioStreamWAV:
+	var dur := 6.0
+	var n := int(RATE * dur)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var lp1 := 0.0
+	var lp2 := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var x := randf_range(-1.0, 1.0)
+		lp1 += (x - lp1) * 0.02
+		lp2 += (x - lp2) * 0.004
+		var swell := 0.55 + 0.45 * sin(TAU * t / dur)
+		out[i] = (lp1 * 1.6 + lp2 * 4.0) * swell * 0.5
+	var fade := int(RATE * 0.5)
+	for i in fade:
+		var a := float(i) / fade
+		out[i] = out[i] * a + out[n - fade + i] * (1.0 - a)
+	var wav := _to_wav(out.slice(0, n - fade))
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_end = n - fade
+	return wav
+
+
 ## Seamless music loop: low drone, optionally with a taiko pulse.
 static func drone_loop(taiko: bool) -> AudioStreamWAV:
 	var dur := 4.0
