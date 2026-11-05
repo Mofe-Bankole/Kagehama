@@ -28,6 +28,8 @@ const DEFLECT_ATTACKER_POSTURE := 0.5
 @export_range(0.0, 1.0) var ai_block_chance: float = 0.0
 
 var guarding: bool = false
+## Bonus posture damage our outgoing hits carry (set by BladeSlot).
+var posture_bonus: float = 0.0
 ## Scales HP and posture damage from clean hits (armour while an enemy attacks).
 var damage_scale: float = 1.0
 var invulnerable: bool = false
@@ -91,9 +93,9 @@ func _apply(hit: Hit, outcome: Outcome) -> void:
 	match outcome:
 		Outcome.HIT:
 			health.damage(hit.attack.damage * damage_scale)
-			posture.add(pd * hit_posture_scale * damage_scale)
+			posture.add(pd * hit_posture_scale * damage_scale + hit.bonus_posture)
 		Outcome.BLOCK:
-			posture.add(pd)
+			posture.add(pd + hit.bonus_posture)
 		Outcome.DEFLECT:
 			posture.add(pd * DEFLECT_DEFENDER_POSTURE)
 			if hit.source_guard:

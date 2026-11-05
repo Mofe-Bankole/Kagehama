@@ -5,6 +5,9 @@ extends Node
 
 enum Phase { NONE, STARTUP, ACTIVE, RECOVERY }
 
+## The active window closed; connected is false for a whiff.
+signal swing_ended(connected: bool)
+
 @export var hitbox: Hitbox
 
 var attack: AttackData
@@ -37,6 +40,7 @@ func update(delta: float) -> void:
 	if phase == Phase.ACTIVE and time >= attack.startup + attack.active:
 		phase = Phase.RECOVERY
 		hitbox.active = false
+		swing_ended.emit(hitbox.struck_count() > 0)
 	if phase == Phase.RECOVERY and time >= attack.total():
 		cancel()
 

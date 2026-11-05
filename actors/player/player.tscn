@@ -20,6 +20,9 @@
 [ext_resource type="Script" path="res://combat/fx/combat_feedback.gd" id="18_feedback"]
 [ext_resource type="Script" path="res://combat/fx/sword_pose.gd" id="19_pose"]
 [ext_resource type="Script" path="res://actors/player/lock_on.gd" id="20_lock"]
+[ext_resource type="Script" path="res://combat/components/blade_slot.gd" id="21_slot"]
+[ext_resource type="Resource" path="res://blades/yoin.tres" id="22_yoin"]
+[ext_resource type="Script" path="res://blades/blade_feedback.gd" id="23_bladefx"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.4
@@ -202,3 +205,14 @@ marker = NodePath("Marker")
 top_level = true
 cast_shadow = 0
 mesh = SubResource("Mesh_marker")
+
+[node name="BladeSlot" type="Node" parent="." node_paths=PackedStringArray("guard", "runner")]
+script = ExtResource("21_slot")
+blade = ExtResource("22_yoin")
+guard = NodePath("../Guard")
+runner = NodePath("../AttackRunner")
+
+[node name="BladeFeedback" type="Node" parent="." node_paths=PackedStringArray("slot", "sword")]
+script = ExtResource("23_bladefx")
+slot = NodePath("../BladeSlot")
+sword = NodePath("../SwordPivot/Sword")

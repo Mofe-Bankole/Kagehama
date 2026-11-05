@@ -43,6 +43,7 @@ func _build_text(avg_ms: float, worst_ms: float) -> String:
 		"Static mem: %s" % (_mib(static_mem) if static_mem > 0 else "n/a (release build)"),
 		"Video mem: %s" % _mib(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)),
 		"Player: %s" % _player_state(),
+		"Blade: %s" % _blade_state(),
 		"Target: %s" % _enemy_state(),
 	]
 	return "\n".join(lines)
@@ -55,6 +56,19 @@ func _player_state() -> String:
 	return "%s  hp %d  posture %d/%d  deflect window %.2f s" % [
 		player.get_state_name(), player.health.hp, player.posture.value,
 		player.posture.max_posture, player.guard.deflect_window()]
+
+
+func _blade_state() -> String:
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	if player == null or player.blade_slot.ability == null:
+		return "-"
+	var text := player.blade_slot.blade.display_name
+	if player.blade_slot.silenced:
+		text += "  SILENCED"
+	var bonus := player.blade_slot.ability.posture_bonus()
+	if bonus > 0.0:
+		text += "  ringing (+%d posture)" % bonus
+	return text
 
 
 func _enemy_state() -> String:

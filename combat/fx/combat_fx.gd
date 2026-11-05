@@ -8,20 +8,23 @@ const RATE := 22050
 static var _streams: Dictionary = {}
 
 
-static func play(parent: Node, sound: StringName, volume_db: float = 0.0) -> void:
+static func play(parent: Node, sound: StringName, volume_db: float = 0.0,
+		bus: StringName = &"SFX") -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
 	player.stream = _stream(sound)
 	player.volume_db = volume_db
+	player.bus = bus
 	player.pitch_scale = randf_range(0.95, 1.05)
 	parent.add_child(player)
 	player.finished.connect(player.queue_free)
 	player.play()
+	return player
 
 
 ## Spawns one invisible spark and synthesises all sounds so the first real
 ## impact doesn't hitch on shader compilation or audio generation.
 static func prewarm(parent: Node) -> void:
-	for sound: StringName in [&"deflect", &"block", &"hit", &"swing", &"warn"]:
+	for sound: StringName in [&"deflect", &"block", &"hit", &"swing", &"warn", &"ring", &"release", &"choke"]:
 		_stream(sound)
 	spark(parent, Vector3(0, -50, 0), Color(1, 1, 1, 0.01), 1.0)
 
@@ -66,6 +69,12 @@ static func _synth(sound: StringName) -> PackedFloat32Array:
 			return _whoosh()
 		&"warn":
 			return _warn()
+		&"ring":
+			return _after_tone()
+		&"release":
+			return _release()
+		&"choke":
+			return _choke()
 	push_error("CombatFx: unknown sound %s" % sound)
 	return PackedFloat32Array()
 
@@ -150,6 +159,49 @@ static func _warn() -> PackedFloat32Array:
 				s += sin(TAU * f * (h + 1) * t) / (h + 1)
 		var env := minf(t / 0.03, 1.0) * exp(-4.0 * t)
 		out[i] = s * env * 0.18
+	return out
+
+
+## Yoin's after-tone: a soft, low bell with slow beating, decaying over 1.2 s.
+static func _after_tone() -> PackedFloat32Array:
+	var dur := 1.3
+	var n := int(RATE * dur)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		var s := sin(TAU * 659.3 * t) + 0.6 * sin(TAU * 661.8 * t) \
+				+ 0.35 * sin(TAU * 1318.5 * t) * exp(-3.0 * t) + 0.2 * sin(TAU * 1977.0 * t) * exp(-5.0 * t)
+		var env := minf(t / 0.02, 1.0) * exp(-2.6 * t)
+		out[i] = s * env * 0.22
+	return out
+
+
+## Resonance released into a strike: bright, rising chime.
+static func _release() -> PackedFloat32Array:
+	var n := int(RATE * 0.7)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		var s := sin(TAU * 1318.5 * t) * exp(-5.0 * t) + 0.7 * sin(TAU * 1975.5 * t) * exp(-7.0 * t) \
+				+ 0.5 * sin(TAU * 659.3 * t) * exp(-3.0 * t)
+		if t < 0.006:
+			s += randf_range(-1.0, 1.0) * 0.5
+		out[i] = s * 0.3
+	return out
+
+
+## Ring cut off: a short, dead, muted click.
+static func _choke() -> PackedFloat32Array:
+	var n := int(RATE * 0.12)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var lp := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		lp += (randf_range(-1.0, 1.0) - lp) * 0.12
+		out[i] = (lp * 2.0 * exp(-60.0 * t) + sin(TAU * 330.0 * t) * 0.4 * exp(-45.0 * t)) * 0.6
 	return out
 
 

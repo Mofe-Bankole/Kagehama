@@ -22,6 +22,10 @@ func begin_swing(attack: AttackData) -> void:
 	active = false
 
 
+func struck_count() -> int:
+	return _struck.size()
+
+
 func end_swing() -> void:
 	active = false
 	_attack = null

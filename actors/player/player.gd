@@ -58,6 +58,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 @onready var guard: Guard = $Guard
 @onready var runner: AttackRunner = $AttackRunner
 @onready var lock_on: LockOn = $LockOn
+@onready var blade_slot: BladeSlot = $BladeSlot
 
 
 func _ready() -> void:

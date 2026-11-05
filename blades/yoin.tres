@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BladeData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://blades/blade_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://blades/abilities/yoin.gd" id="2_yoin"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Yoin"
+reading = "余韻"
+meaning = "the after-tone of a bell"
+tang_name = "Sayo"
+glow_color = Color(0.72, 0.86, 1, 1)
+ability = ExtResource("2_yoin")
