@@ -30,7 +30,27 @@
 
 **Yoin** is unchanged: a 1.2 s ring, ×1 bonus on the next strike, and the same cancel and Silenced rules. The Answering Cut's 1.5× is the only exception. It was 2× at first, but in testing that deleted boss bars in seconds.
 
+## Movement [Built]
+
+| Mode | Input | Speed (m/s) |
+| --- | --- | --- |
+| Slow walk | Hold Ctrl, or a light stick tilt | 1.05 |
+| Walk (default) | Move | 1.6 |
+| Run | Hold Shift, or click L3 (latches) | 5.0 |
+
+Walk and run clips play at ground speed ÷ the clip's measured stride, so feet stay planted. Slow walk adds a cautious, hand-near-the-hilt pose. The Retainer walks, circles and runs when far away; the Warden walks in phase 1 and runs in phase 2.
+
+## Healing: the omiki gourd [Built]
+
+- 3 charges, +40 HP each, at **F / gamepad X**. The drink takes 1.1 s; health returns at 65% of it.
+- A hit before that point interrupts it and spends nothing. Movement slows to 0.8 m/s while drinking.
+- Refused with a HUD hint when empty, at full health, mid-action or in a cinematic.
+- Refilled at the two village rest shrines and on respawn. The Warden notices: *"Mending what should end."*
+
 ## The Bell Warden [Built]
+
+**Introduction:** plays on arrival and after every player death, from The Guardian. Akitsune slow-walks in, and Yoin stirs before the Warden is seen. The Warden waits beneath the bell with his back turned: *"The hour is late. Everything is owed."* He turns and draws Wasurene: *"You carry an unrung soul, oath-breaker. I will collect it."* Akitsune: *"You'll have to take it."* He draws, the bell tolls, and the fight begins. **E / gamepad A** skips it; a skip puts both fighters at their marks with blades drawn. During the intro the Warden is invulnerable and untargetable (`Mode.INTRO`). The director is `world/estate/warden_intro.gd`.
+
 
 Two health bars. A bar falls when its HP runs out, or to a deathblow on a broken posture.
 

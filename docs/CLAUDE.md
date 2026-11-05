@@ -35,6 +35,11 @@ godot --headless --path . --quit
 # Run a test scene
 godot --path . res://tests/m1_dummies.tscn
 
+# The game boots to the main menu (ui/main_menu.tscn). To skip it in development,
+# pass a scene path: the village, or straight into the Bell Warden arena
+godot --path . res://world/nanashi/nanashi_gameplay.tscn
+godot --path . res://world/estate/warden_arena.tscn
+
 # Windows export (preset name must match export_presets.cfg)
 godot --headless --path . --export-release "Windows Desktop" build/windows/BellThatRemembers.exe
 
