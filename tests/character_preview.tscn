@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/character_preview.gd" id="1_preview"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="2_overlay"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.12, 0.13, 0.16, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.52, 0.6, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+
+[sub_resource type="CapsuleMesh" id="Mesh_ref"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_ref"]
+transparency = 1
+albedo_color = Color(0.4, 0.6, 1, 0.25)
+
+[sub_resource type="PlaneMesh" id="Mesh_floor"]
+size = Vector2(6, 6)
+
+[node name="CharacterPreview" type="Node3D"]
+script = ExtResource("1_preview")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.86603, -0.38302, 0.32139, 0, 0.64279, 0.76604, -0.5, -0.66341, 0.55667, 0, 5, 0)
+shadow_enabled = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_floor")
+
+[node name="Turntable" type="Node3D" parent="."]
+
+[node name="ReferenceCapsule" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.9, 0)
+mesh = SubResource("Mesh_ref")
+surface_material_override/0 = SubResource("Mat_ref")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.97, 0.24, 0, -0.24, 0.97, 0.6, 1.4, 4.2)
+current = true
+
+[node name="DebugOverlay" parent="." instance=ExtResource("2_overlay")]

@@ -7,3 +7,6 @@
 
 # Exports
 build/
+
+# Third-party source archives (licences forbid redistributing the files)
+Game Assets/

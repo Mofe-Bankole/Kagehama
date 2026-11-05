@@ -1,0 +1,140 @@
+SceneForge 3D素材利用規約
+SceneForge Standard License — 3D Assets v1.0
+発行日: 2026-10-13
+
+本素材をご購入・ダウンロードいただいた時点で、以下の利用規約に
+同意したものとみなします。無料サンプルにも同じ規約を適用します。
+
+1. 利用許諾
+個人・法人を問わず、本素材を非独占的に利用できます。
+購入によって素材の所有権、著作権、独占権が譲渡されるものではありません。
+同じ素材を他の購入者も利用する場合があります。
+
+2. 利用可能な用途・商用利用
+商用・非商用のゲーム、アプリ、映像、配信、VTuber活動、TRPG、
+Webサイト、広告、同人作品、出版物などの制作物に組み込めます。
+本素材を組み込んだ作品の販売・配布・収益化が可能です。
+追加の商用ライセンス料は必要ありません。
+
+3. 改変
+用途に合わせて、形状、ポリゴン数、色、UV、テクスチャ、材質、
+サイズ、ファイル形式などを変更できます。他の素材との組み合わせ、
+文字やエフェクトの追加も可能です。
+改変した素材にも本規約の再配布・再販売に関する制限が適用されます。
+
+4. クレジット
+クレジット表記は必須ではありません。
+任意で表記する場合は「SceneForge」または「SceneForge Studio」を使用できます。
+https://sceneforge.booth.pm/
+https://sceneforgestudio.itch.io/
+
+5. 禁止事項
+以下の行為は禁止します。
+・モデル、テクスチャ、マテリアル、元データなどを素材単体として
+  再配布、共有、譲渡、再販売すること。
+・改変したモデルやテクスチャを含め、素材として再利用できる形で配布すること。
+・他のアセットパック、素材集、ストックサービス、アセット販売サービスに
+  本素材を同梱・登録すること。
+・素材ファイルを含むテンプレートや公開制作プロジェクトを配布し、
+  第三者へ素材自体を提供すること。
+・本素材を自分が制作した素材として販売・配布すること。
+・本素材またはその改変物をNFTとして発行・販売すること。
+・本素材またはその改変物を、AIモデル、LoRA、機械学習モデルの
+  学習素材として使用すること、または学習用データセットへ収録すること。
+・違法行為を目的とした利用。
+・素材そのものを商標やロゴとして登録すること。
+
+6. 完成作品への組み込み
+モデルやテクスチャを完成したゲーム・アプリ・映像などの一部として
+使用し、その作品を販売・配布することは可能です。
+通常のゲームビルドやゲーム用リソースへの組み込みは、この許諾に含まれます。
+素材自体を独立した素材として提供することや、再利用を目的とした
+素材ファイル一式・編集用プロジェクトの公開は許可されません。
+
+例: このモデルを配置したゲームをビルドし、ゲームとして販売することは可能です。
+例: モデルを改変して新しい和風アセット集として配布することは禁止です。
+
+7. 制作方法について
+本商品の3Dモデルは、AIによる制作支援とBlenderでの手続き型モデリングを
+用いて制作されています。プレビュー画像は3Dシーンのレンダリングです。
+AI支援による制作物を制限するプロジェクトやサービスで利用する場合は、
+利用先の規約をご確認ください。
+
+8. 返品・返金
+返品・返金は販売プラットフォームの規約に従います。
+ファイルの破損やダウンロード上の問題がある場合は、SceneForgeへご連絡ください。
+
+9. 規約の変更・問い合わせ
+規約を更新する場合がありますが、購入時点で適用されていた利用条件を
+原則としてその購入分の利用条件の基準とします。
+利用方法に不明な点がある場合は、SceneForgeショップへお問い合わせください。
+
+====================================================================
+
+SceneForge Standard License — 3D Assets v1.0
+Issued: 2026-10-13
+
+By purchasing or downloading these assets, you agree to the following terms.
+The same terms apply to the free sample assets.
+
+1. LICENSE GRANT
+Individuals and organizations receive a non-exclusive license to use the assets.
+Purchasing the pack does not transfer ownership, copyright or exclusive rights.
+Other customers may use the same assets.
+
+2. PERMITTED USE AND COMMERCIAL USE
+You may incorporate the assets into personal and commercial games, applications,
+videos, streams, VTuber content, tabletop projects, websites, advertisements,
+publications and other creative works.
+You may sell, distribute or monetize finished works containing the assets.
+No additional commercial license fee is required.
+
+3. MODIFICATIONS
+You may change geometry, polygon counts, colors, UVs, textures, materials, scale
+and file formats. You may combine the assets with other content or add text and effects.
+Modified assets remain subject to this license's redistribution and resale restrictions.
+
+4. CREDIT
+Credit is optional. If you choose to give credit, use "SceneForge" or "SceneForge Studio".
+https://sceneforge.booth.pm/
+https://sceneforgestudio.itch.io/
+
+5. PROHIBITED USE
+You may not:
+- Redistribute, share, transfer or resell models, textures, materials or source files
+  as standalone assets.
+- Distribute modified models or textures in a form intended for reuse as assets.
+- Include the assets in another asset pack or collection, or register them with
+  another stock or asset marketplace.
+- Distribute templates or public authoring projects containing the asset files
+  in a way that supplies the assets themselves to third parties.
+- Sell or distribute the assets as assets you created yourself.
+- Mint or sell the assets or modified versions as NFTs.
+- Use the assets or modified versions to train AI models, LoRAs or machine-learning
+  models, or include them in training datasets.
+- Use the assets for illegal purposes.
+- Register the assets themselves as trademarks or logos.
+
+6. USE IN FINISHED WORKS
+You may use the assets as part of a finished game, application, video or other work
+and sell or distribute that finished work. Incorporation into ordinary game builds
+and their game resources is included in this permission.
+You may not supply the assets as independently reusable assets or publish asset
+file collections or editable projects for the purpose of asset reuse.
+
+Example: Building and selling a game that uses these models is permitted.
+Example: Modifying the models and distributing them as a new asset pack is prohibited.
+
+7. PRODUCTION METHOD
+These 3D models were created with AI-assisted production and procedural modeling
+in Blender. Preview images are renders of the 3D scenes.
+If your project or service restricts AI-assisted content, check its rules before use.
+
+8. REFUNDS
+Refunds and cancellations are governed by the marketplace where the pack was purchased.
+Contact SceneForge if you encounter a damaged file or a download problem.
+
+9. LICENSE UPDATES AND CONTACT
+These terms may be updated. As a general rule, the terms applicable when you acquired
+the pack remain the basis for your permitted use of that purchase.
+Contact the SceneForge shop if you are unsure whether your intended use is permitted.
