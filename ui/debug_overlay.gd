@@ -1,0 +1,55 @@
+extends CanvasLayer
+## F3 debug overlay: fps, frame time (avg / worst over 0.5 s), draw calls,
+## memory and player state. Stays for the whole project.
+
+const REFRESH_INTERVAL := 0.5
+
+@onready var _label: Label = $Label
+
+var _elapsed: float = 0.0
+var _frames: int = 0
+var _worst_ms: float = 0.0
+
+
+func _ready() -> void:
+	visible = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"debug_overlay"):
+		visible = not visible
+
+
+func _process(delta: float) -> void:
+	_elapsed += delta
+	_frames += 1
+	_worst_ms = maxf(_worst_ms, delta * 1000.0)
+	if _elapsed < REFRESH_INTERVAL:
+		return
+	if visible:
+		_label.text = _build_text(_elapsed * 1000.0 / _frames, _worst_ms)
+	_elapsed = 0.0
+	_frames = 0
+	_worst_ms = 0.0
+
+
+func _build_text(avg_ms: float, worst_ms: float) -> String:
+	var static_mem := Performance.get_monitor(Performance.MEMORY_STATIC)
+	var lines: PackedStringArray = [
+		"FPS: %d" % Performance.get_monitor(Performance.TIME_FPS),
+		"Frame: %.1f ms avg / %.1f ms worst" % [avg_ms, worst_ms],
+		"Draw calls: %d" % Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		"Static mem: %s" % (_mib(static_mem) if static_mem > 0 else "n/a (release build)"),
+		"Video mem: %s" % _mib(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)),
+		"Player: %s" % _player_state(),
+	]
+	return "\n".join(lines)
+
+
+func _player_state() -> String:
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	return String(player.get_state_name()) if player else "-"
+
+
+func _mib(bytes: float) -> String:
+	return "%.1f MiB" % (bytes / 1048576.0)

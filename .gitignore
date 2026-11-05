@@ -4,3 +4,6 @@
 .import/
 *.tmp
 .DS_Store
+
+# Exports
+build/
