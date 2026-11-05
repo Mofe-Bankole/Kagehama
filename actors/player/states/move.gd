@@ -4,6 +4,10 @@ extends State
 
 func physics_update(delta: float) -> void:
 	var player := actor as Player
+	var next := player.pick_action_state()
+	if next != &"":
+		finished.emit(next)
+		return
 	var direction := player.get_move_direction()
 	if direction == Vector3.ZERO:
 		finished.emit(&"Idle")

@@ -18,6 +18,7 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_overlay"):
 		visible = not visible
+		Hitbox.debug_draw = visible
 
 
 func _process(delta: float) -> void:
@@ -42,13 +43,23 @@ func _build_text(avg_ms: float, worst_ms: float) -> String:
 		"Static mem: %s" % (_mib(static_mem) if static_mem > 0 else "n/a (release build)"),
 		"Video mem: %s" % _mib(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)),
 		"Player: %s" % _player_state(),
+		"Target: %s" % _enemy_state(),
 	]
 	return "\n".join(lines)
 
 
 func _player_state() -> String:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
-	return String(player.get_state_name()) if player else "-"
+	if player == null:
+		return "-"
+	return "%s  hp %d  posture %d/%d  deflect window %.2f s" % [
+		player.get_state_name(), player.health.hp, player.posture.value,
+		player.posture.max_posture, player.guard.deflect_window()]
+
+
+func _enemy_state() -> String:
+	var enemy := get_tree().get_first_node_in_group(&"enemy")
+	return enemy.call(&"get_debug_text") if enemy else "-"
 
 
 func _mib(bytes: float) -> String:

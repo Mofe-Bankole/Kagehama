@@ -1,7 +1,18 @@
 class_name Player
 extends CharacterBody3D
-## The player fighter. States decide intent; this script owns movement.
+## The player fighter. States decide intent; this script owns movement,
+## the input buffer and reactions to combat outcomes.
 ## (Movement moves into a shared Motor component when enemies arrive in M3.)
+
+const INPUT_BUFFER := 0.15
+## A light attack started this soon after the previous chain hit continues the chain.
+const CHAIN_GRACE := 0.3
+## Attacks snap to face the nearest enemy within this range.
+const SOFT_TARGET_RANGE := 4.0
+## Centre-to-centre distance for a finisher (about 0.8 m between bodies).
+const FINISHER_RANGE := 1.7
+## Stagger after one of our attacks is deflected.
+const RECOIL_TIME := 0.45
 
 @export var walk_speed: float = 4.5
 @export var sprint_speed: float = 7.5
@@ -11,16 +22,54 @@ extends CharacterBody3D
 ## Exponential turn rate; higher is snappier.
 @export var turn_speed: float = 14.0
 
+@export_group("Combat")
+@export var guard_walk_speed: float = 2.0
+@export var dodge_speed: float = 10.0
+@export var dodge_duration: float = 0.4
+@export var dodge_iframes: float = 0.2
+@export var light_chain: Array[AttackData] = [
+	preload("res://combat/data/player_light_1.tres"),
+	preload("res://combat/data/player_light_2.tres"),
+	preload("res://combat/data/player_light_3.tres"),
+]
+@export var finisher_attack: AttackData = preload("res://combat/data/player_finisher.tres")
+
 ## Set by the gamepad sprint toggle (L3); cleared when the player stops.
 var sprint_latched: bool = false
+## Game-time clock (respects hit stop).
+var clock: float = 0.0
+## Index into light_chain of the current/last chain hit, -1 for none.
+var chain_index: int = -1
+var last_attack_end: float = -INF
+## Remaining stagger time, read by the Stagger state.
+var stagger_remaining: float = 0.0
+
+var _buffered: StringName = &""
+var _was_down: Dictionary = {}
+var _buffered_at: float = -INF
+var _spawn: Vector3
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 @onready var state_machine: StateMachine = $StateMachine
 @onready var camera_rig: CameraRig = $CameraRig
+@onready var health: Health = $Health
+@onready var posture: Posture = $Posture
+@onready var guard: Guard = $Guard
+@onready var runner: AttackRunner = $AttackRunner
+
+
+func _ready() -> void:
+	_spawn = global_position
+	guard.resolved.connect(_on_defended)
+	guard.attack_resolved.connect(_on_attack_resolved)
+	posture.broken.connect(_on_posture_broken)
+	health.died.connect(_on_died)
 
 
 func _physics_process(delta: float) -> void:
+	clock += delta
+	_read_presses()
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	state_machine.physics_update(delta)
@@ -51,3 +100,124 @@ func face(direction: Vector3, delta: float) -> void:
 
 func get_state_name() -> StringName:
 	return state_machine.current.name if state_machine.current else &""
+
+
+## Buffers each fresh press exactly once, whether the engine reports it as
+## just_pressed or only as a pressed edge (and catches sub-frame taps).
+func _read_presses() -> void:
+	for action: StringName in [&"attack", &"dodge", &"guard"]:
+		var down := Input.is_action_pressed(action)
+		var was_down: bool = _was_down.get(action, false)
+		var fresh := (down or Input.is_action_just_pressed(action)) and not was_down
+		if fresh:
+			_buffered = action
+			_buffered_at = clock
+		_was_down[action] = down or fresh
+
+
+func forward() -> Vector3:
+	return -global_basis.z
+
+
+func face_point(point: Vector3) -> void:
+	var dir := point - global_position
+	dir.y = 0.0
+	if dir.length_squared() > 0.0001:
+		rotation.y = atan2(-dir.x, -dir.z)
+
+
+# --- Input buffer -----------------------------------------------------------
+
+## True (and clears the buffer) if `action` was pressed within INPUT_BUFFER.
+func consume(action: StringName) -> bool:
+	if _buffered == action and clock - _buffered_at <= INPUT_BUFFER:
+		_buffered = &""
+		return true
+	return false
+
+
+func has_buffered(action: StringName) -> bool:
+	return _buffered == action and clock - _buffered_at <= INPUT_BUFFER
+
+
+## Seconds since a buffered guard press (consumes it), or INF if none.
+func take_guard_press_age() -> float:
+	if has_buffered(&"guard"):
+		var age := clock - _buffered_at
+		_buffered = &""
+		return age
+	return INF
+
+
+## The action state to enter from Idle/Move, or &"" to stay.
+func pick_action_state() -> StringName:
+	if consume(&"dodge"):
+		return &"Dodge"
+	if has_buffered(&"guard") or Input.is_action_pressed(&"guard"):
+		return &"Guarding"
+	if consume(&"attack"):
+		return &"Attack"
+	return &""
+
+
+# --- Targeting ----------------------------------------------------------------
+
+## Nearest living enemy within SOFT_TARGET_RANGE (lock-on replaces this in M1).
+func find_target() -> Node3D:
+	var best: Node3D = null
+	var best_dist := SOFT_TARGET_RANGE
+	for node in get_tree().get_nodes_in_group(&"enemy"):
+		var enemy := node as Node3D
+		if enemy == null or not enemy.call(&"is_targetable"):
+			continue
+		var dist := global_position.distance_to(enemy.global_position)
+		if dist < best_dist:
+			best = enemy
+			best_dist = dist
+	return best
+
+
+# --- Combat reactions -----------------------------------------------------------
+
+func _on_defended(hit: Hit, outcome: Guard.Outcome) -> void:
+	match outcome:
+		Guard.Outcome.HIT:
+			camera_rig.shake(0.12)
+			_stagger(hit.attack.hit_stun)
+		Guard.Outcome.BLOCK:
+			camera_rig.shake(0.05)
+		Guard.Outcome.DEFLECT:
+			camera_rig.shake(0.08)
+
+
+func _on_attack_resolved(_hit: Hit, outcome: Guard.Outcome) -> void:
+	match outcome:
+		Guard.Outcome.DEFLECT:
+			camera_rig.shake(0.06)
+			_stagger(RECOIL_TIME)
+		Guard.Outcome.HIT:
+			camera_rig.shake(0.04)
+
+
+func _stagger(duration: float) -> void:
+	if health.is_dead or posture.is_broken:
+		return
+	stagger_remaining = maxf(stagger_remaining, duration)
+	state_machine.transition_to(&"Stagger")
+
+
+func _on_posture_broken() -> void:
+	if not health.is_dead:
+		state_machine.transition_to(&"Broken")
+
+
+func _on_died() -> void:
+	state_machine.transition_to(&"Dead")
+
+
+## Placeholder death loop until checkpoints exist (M3).
+func respawn() -> void:
+	health.reset()
+	posture.reset()
+	global_position = _spawn
+	velocity = Vector3.ZERO

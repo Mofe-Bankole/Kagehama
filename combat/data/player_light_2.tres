@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/data/attack_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Light 2"
+startup = 0.12
+active = 0.1
+recovery = 0.28
+chain_from = 0.2
+cancel_from = 0.3
+damage = 12
+posture_damage = 10
+hit_stun = 0.25
+lunge_distance = 0.6
+undeflectable = false
+is_grab = false
+swing_direction = -1

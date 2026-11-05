@@ -1,10 +1,24 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://actors/common/state_machine.gd" id="2_sm"]
 [ext_resource type="Script" path="res://actors/player/states/idle.gd" id="3_idle"]
 [ext_resource type="Script" path="res://actors/player/states/move.gd" id="4_move"]
 [ext_resource type="Script" path="res://actors/player/camera_rig.gd" id="5_rig"]
+[ext_resource type="Script" path="res://actors/player/states/attack.gd" id="6_attack"]
+[ext_resource type="Script" path="res://actors/player/states/guarding.gd" id="7_guarding"]
+[ext_resource type="Script" path="res://actors/player/states/dodge.gd" id="8_dodge"]
+[ext_resource type="Script" path="res://actors/player/states/stagger.gd" id="9_stagger"]
+[ext_resource type="Script" path="res://actors/player/states/broken.gd" id="10_broken"]
+[ext_resource type="Script" path="res://actors/player/states/dead.gd" id="11_dead"]
+[ext_resource type="Script" path="res://combat/components/health.gd" id="12_health"]
+[ext_resource type="Script" path="res://combat/components/posture.gd" id="13_posture"]
+[ext_resource type="Script" path="res://combat/components/guard.gd" id="14_guard"]
+[ext_resource type="Script" path="res://combat/components/attack_runner.gd" id="15_runner"]
+[ext_resource type="Script" path="res://combat/components/hitbox.gd" id="16_hitbox"]
+[ext_resource type="Script" path="res://combat/components/hurtbox.gd" id="17_hurtbox"]
+[ext_resource type="Script" path="res://combat/fx/combat_feedback.gd" id="18_feedback"]
+[ext_resource type="Script" path="res://combat/fx/sword_pose.gd" id="19_pose"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.4
@@ -30,9 +44,25 @@ size = Vector3(0.05, 0.05, 1)
 [sub_resource type="SphereShape3D" id="Shape_camera"]
 radius = 0.25
 
+[sub_resource type="BoxShape3D" id="Shape_hitbox"]
+size = Vector3(1.6, 1.2, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="Mat_debug"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.2, 0.2, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_hitbox"]
+material = SubResource("Mat_debug")
+size = Vector3(1.6, 1.2, 1.4)
+
+[sub_resource type="CapsuleShape3D" id="Shape_hurtbox"]
+radius = 0.45
+height = 1.9
+
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 collision_layer = 2
-collision_mask = 1
+collision_mask = 5
 script = ExtResource("1_player")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
@@ -43,8 +73,11 @@ shape = SubResource("Shape_body")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 mesh = SubResource("Mesh_body")
 
-[node name="SwordPivot" type="Node3D" parent="."]
+[node name="SwordPivot" type="Node3D" parent="." node_paths=PackedStringArray("runner", "guard")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.05, -0.15)
+script = ExtResource("19_pose")
+runner = NodePath("../AttackRunner")
+guard = NodePath("../Guard")
 
 [node name="Sword" type="MeshInstance3D" parent="SwordPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
@@ -59,6 +92,74 @@ script = ExtResource("3_idle")
 
 [node name="Move" type="Node" parent="StateMachine"]
 script = ExtResource("4_move")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("6_attack")
+
+[node name="Guarding" type="Node" parent="StateMachine"]
+script = ExtResource("7_guarding")
+
+[node name="Dodge" type="Node" parent="StateMachine"]
+script = ExtResource("8_dodge")
+
+[node name="Stagger" type="Node" parent="StateMachine"]
+script = ExtResource("9_stagger")
+
+[node name="Broken" type="Node" parent="StateMachine"]
+script = ExtResource("10_broken")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("11_dead")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("12_health")
+
+[node name="Posture" type="Node" parent="."]
+script = ExtResource("13_posture")
+
+[node name="Guard" type="Node" parent="." node_paths=PackedStringArray("health", "posture")]
+script = ExtResource("14_guard")
+health = NodePath("../Health")
+posture = NodePath("../Posture")
+
+[node name="AttackRunner" type="Node" parent="." node_paths=PackedStringArray("hitbox")]
+script = ExtResource("15_runner")
+hitbox = NodePath("../Hitbox")
+
+[node name="Hitbox" type="Area3D" parent="." node_paths=PackedStringArray("fighter", "guard", "debug_mesh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1)
+collision_layer = 8
+collision_mask = 32
+monitorable = false
+script = ExtResource("16_hitbox")
+fighter = NodePath("..")
+guard = NodePath("../Guard")
+debug_mesh = NodePath("DebugMesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Hitbox"]
+shape = SubResource("Shape_hitbox")
+
+[node name="DebugMesh" type="MeshInstance3D" parent="Hitbox"]
+visible = false
+cast_shadow = 0
+mesh = SubResource("Mesh_hitbox")
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("fighter", "guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+script = ExtResource("17_hurtbox")
+fighter = NodePath("..")
+guard = NodePath("../Guard")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+shape = SubResource("Shape_hurtbox")
+
+[node name="CombatFeedback" type="Node" parent="." node_paths=PackedStringArray("fighter", "guard")]
+script = ExtResource("18_feedback")
+fighter = NodePath("..")
+guard = NodePath("../Guard")
 
 [node name="CameraRig" type="Node3D" parent="."]
 script = ExtResource("5_rig")

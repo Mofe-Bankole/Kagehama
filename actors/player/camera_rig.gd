@@ -15,8 +15,10 @@ extends Node3D
 
 @onready var _yaw: Node3D = $Yaw
 @onready var _pitch: Node3D = $Yaw/Pitch
+@onready var _camera: Camera3D = $Yaw/Pitch/SpringArm3D/Camera3D
 
 var _target: Node3D
+var _shake: float = 0.0
 
 
 func _ready() -> void:
@@ -45,6 +47,19 @@ func _physics_process(delta: float) -> void:
 		_rotate(-stick.x * stick_speed * delta, -stick.y * stick_speed * delta)
 	var goal := _target.global_position + Vector3.UP * pivot_height
 	global_position = global_position.lerp(goal, 1.0 - exp(-follow_speed * delta))
+
+
+func _process(delta: float) -> void:
+	if _shake <= 0.0:
+		return
+	_shake = maxf(_shake - delta * 0.8, 0.0)
+	_camera.h_offset = randf_range(-_shake, _shake)
+	_camera.v_offset = randf_range(-_shake, _shake)
+
+
+## Small camera shake for combat feedback (metres of offset).
+func shake(amount: float) -> void:
+	_shake = maxf(_shake, amount)
 
 
 func _rotate(yaw_delta: float, pitch_delta: float) -> void:

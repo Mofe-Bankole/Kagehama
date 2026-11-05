@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/data/attack_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Slash"
+startup = 0.6
+active = 0.12
+recovery = 0.6
+chain_from = 9.0
+cancel_from = 9.0
+damage = 18
+posture_damage = 22
+hit_stun = 0.35
+lunge_distance = 0.8
+undeflectable = false
+is_grab = false
+swing_direction = 1

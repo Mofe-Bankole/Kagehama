@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/data/attack_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Grab"
+startup = 0.75
+active = 0.15
+recovery = 0.8
+chain_from = 9.0
+cancel_from = 9.0
+damage = 30
+posture_damage = 0
+hit_stun = 0.8
+lunge_distance = 1.2
+undeflectable = true
+is_grab = true
+swing_direction = -1

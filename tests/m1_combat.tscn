@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/courtyard.tscn" id="1_courtyard"]
+[ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://actors/enemies/training_enemy.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="5_overlay"]
+
+[node name="CombatTest" type="Node"]
+
+[node name="Courtyard" parent="." instance=ExtResource("1_courtyard")]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7)
+
+[node name="TrainingEnemy" parent="." instance=ExtResource("3_enemy")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 2)
+
+[node name="HUD" parent="." instance=ExtResource("4_hud")]
+
+[node name="DebugOverlay" parent="." instance=ExtResource("5_overlay")]

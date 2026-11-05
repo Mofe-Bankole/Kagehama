@@ -1,0 +1,92 @@
+class_name Guard
+extends Node
+## The one hit resolver. Every hit on this fighter goes through resolve(),
+## which decides DEFLECT, BLOCK, HIT or EVADE and applies the consequences.
+
+enum Outcome { HIT, BLOCK, DEFLECT, EVADE }
+
+## This fighter was attacked.
+signal resolved(hit: Hit, outcome: Outcome)
+## This fighter's own attack connected with someone.
+signal attack_resolved(hit: Hit, outcome: Outcome)
+
+const DEFLECT_WINDOW := 0.15
+const SPAM_DEFLECT_WINDOW := 0.08
+## More presses than this within SPAM_PERIOD shrinks the deflect window.
+const SPAM_PRESSES := 2
+const SPAM_PERIOD := 1.0
+const DEFLECT_DEFENDER_POSTURE := 0.25
+const DEFLECT_ATTACKER_POSTURE := 0.5
+
+@export var health: Health
+@export var posture: Posture
+## Posture damage scale for clean hits. Blocks take 100%.
+@export var hit_posture_scale: float = 0.5
+## AI only: chance to deflect a deflectable hit while ai_can_guard is true.
+@export_range(0.0, 1.0) var ai_deflect_chance: float = 0.0
+
+var guarding: bool = false
+var invulnerable: bool = false
+var ai_can_guard: bool = false
+
+var _clock: float = 0.0
+var _pressed_at: float = -INF
+var _presses: Array[float] = []
+
+
+func _physics_process(delta: float) -> void:
+	_clock += delta
+
+
+## press_age: seconds since the guard button was pressed (INF if guard was
+## just held through, which gives no deflect window).
+func start_guarding(press_age: float) -> void:
+	guarding = true
+	if is_inf(press_age):
+		_pressed_at = -INF
+		return
+	_pressed_at = _clock - press_age
+	_presses.append(_pressed_at)
+	while not _presses.is_empty() and _clock - _presses[0] > SPAM_PERIOD:
+		_presses.pop_front()
+
+
+func stop_guarding() -> void:
+	guarding = false
+
+
+func deflect_window() -> float:
+	return SPAM_DEFLECT_WINDOW if _presses.size() > SPAM_PRESSES else DEFLECT_WINDOW
+
+
+func resolve(hit: Hit) -> Outcome:
+	if health.is_dead:
+		return Outcome.EVADE
+	var outcome := Outcome.HIT
+	if invulnerable:
+		outcome = Outcome.EVADE
+	elif hit.attack.undeflectable or posture.is_broken:
+		outcome = Outcome.HIT
+	elif guarding:
+		outcome = Outcome.DEFLECT if _clock - _pressed_at <= deflect_window() else Outcome.BLOCK
+	elif ai_can_guard and randf() < ai_deflect_chance:
+		outcome = Outcome.DEFLECT
+	_apply(hit, outcome)
+	resolved.emit(hit, outcome)
+	if hit.source_guard:
+		hit.source_guard.attack_resolved.emit(hit, outcome)
+	return outcome
+
+
+func _apply(hit: Hit, outcome: Outcome) -> void:
+	var pd := hit.attack.posture_damage
+	match outcome:
+		Outcome.HIT:
+			health.damage(hit.attack.damage)
+			posture.add(pd * hit_posture_scale)
+		Outcome.BLOCK:
+			posture.add(pd)
+		Outcome.DEFLECT:
+			posture.add(pd * DEFLECT_DEFENDER_POSTURE)
+			if hit.source_guard:
+				hit.source_guard.posture.add(pd * DEFLECT_ATTACKER_POSTURE)
