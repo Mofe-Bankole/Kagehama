@@ -58,7 +58,9 @@ func _player_state() -> String:
 
 
 func _enemy_state() -> String:
-	var enemy := get_tree().get_first_node_in_group(&"enemy")
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	var enemy: Node = player.lock_on.target if player and player.lock_on.target \
+			else get_tree().get_first_node_in_group(&"enemy")
 	return enemy.call(&"get_debug_text") if enemy else "-"
 
 

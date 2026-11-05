@@ -24,8 +24,12 @@ const DEFLECT_ATTACKER_POSTURE := 0.5
 @export var hit_posture_scale: float = 0.5
 ## AI only: chance to deflect a deflectable hit while ai_can_guard is true.
 @export_range(0.0, 1.0) var ai_deflect_chance: float = 0.0
+## AI only: chance to block (posture damage, no HP) when it doesn't deflect.
+@export_range(0.0, 1.0) var ai_block_chance: float = 0.0
 
 var guarding: bool = false
+## Scales HP and posture damage from clean hits (armour while an enemy attacks).
+var damage_scale: float = 1.0
 var invulnerable: bool = false
 var ai_can_guard: bool = false
 
@@ -69,8 +73,12 @@ func resolve(hit: Hit) -> Outcome:
 		outcome = Outcome.HIT
 	elif guarding:
 		outcome = Outcome.DEFLECT if _clock - _pressed_at <= deflect_window() else Outcome.BLOCK
-	elif ai_can_guard and randf() < ai_deflect_chance:
-		outcome = Outcome.DEFLECT
+	elif ai_can_guard:
+		var roll := randf()
+		if roll < ai_deflect_chance:
+			outcome = Outcome.DEFLECT
+		elif roll < ai_deflect_chance + ai_block_chance:
+			outcome = Outcome.BLOCK
 	_apply(hit, outcome)
 	resolved.emit(hit, outcome)
 	if hit.source_guard:
@@ -82,8 +90,8 @@ func _apply(hit: Hit, outcome: Outcome) -> void:
 	var pd := hit.attack.posture_damage
 	match outcome:
 		Outcome.HIT:
-			health.damage(hit.attack.damage)
-			posture.add(pd * hit_posture_scale)
+			health.damage(hit.attack.damage * damage_scale)
+			posture.add(pd * hit_posture_scale * damage_scale)
 		Outcome.BLOCK:
 			posture.add(pd)
 		Outcome.DEFLECT:

@@ -216,6 +216,8 @@ func _on_posture_broken() -> void:
 
 func _on_died() -> void:
 	state_machine.transition_to(&"Dead")
+	# Looked up by path so headless test scripts (-s) can compile this file.
+	get_node(^"/root/Events").player_died.emit()
 
 
 ## True while locked on and not sprinting: face the target and strafe.
@@ -238,3 +240,4 @@ func respawn() -> void:
 	posture.reset()
 	global_position = _spawn
 	velocity = Vector3.ZERO
+	get_node(^"/root/Events").player_respawned.emit()

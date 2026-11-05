@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://combat/data/attack_pattern.gd" id="1_2uspk"]
+[ext_resource type="Script" path="res://combat/data/attack_data.gd" id="2_ggxlx"]
+[ext_resource type="Resource" path="res://actors/enemies/retainer/slash.tres" id="3_j27ss"]
+[ext_resource type="Resource" path="res://actors/enemies/retainer/form_1.tres" id="4_f1ygc"]
+[ext_resource type="Resource" path="res://actors/enemies/retainer/form_2.tres" id="5_xk3fo"]
+[ext_resource type="Resource" path="res://actors/enemies/retainer/form_3.tres" id="6_pg30v"]
+[ext_resource type="Resource" path="res://actors/enemies/retainer/grab.tres" id="7_gn8m3"]
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="8_ll51j"]
+
+[sub_resource type="Resource" id="Resource_65wlb"]
+script = ExtResource("1_2uspk")
+display_name = "Slash"
+attacks = Array[ExtResource("2_ggxlx")]([ExtResource("3_j27ss")])
+max_range = 2.7
+weight = 3.0
+
+[sub_resource type="Resource" id="Resource_xjy2e"]
+script = ExtResource("1_2uspk")
+display_name = "Drilled form"
+attacks = Array[ExtResource("2_ggxlx")]([ExtResource("4_f1ygc"), ExtResource("5_xk3fo"), ExtResource("6_pg30v")])
+max_range = 2.5
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bxrki"]
+script = ExtResource("1_2uspk")
+display_name = "Seize"
+attacks = Array[ExtResource("2_ggxlx")]([ExtResource("7_gn8m3")])
+max_range = 2.2
+weight = 0.6
+turtle_weight = 12.0
+
+[resource]
+script = ExtResource("8_ll51j")
+display_name = "Corrupted Retainer"
+patterns = Array[ExtResource("1_2uspk")]([SubResource("Resource_65wlb"), SubResource("Resource_xjy2e"), SubResource("Resource_bxrki")])

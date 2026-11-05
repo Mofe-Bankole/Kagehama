@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/data/attack_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Form, delayed cut"
+startup = 0.95
+active = 0.12
+recovery = 0.7
+chain_from = 99.0
+cancel_from = 99.0
+damage = 28
+posture_damage = 30
+hit_stun = 0.45
+lunge_distance = 1.2
+undeflectable = false
+is_grab = false
+swing_direction = 1

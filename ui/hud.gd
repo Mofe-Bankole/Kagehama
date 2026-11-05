@@ -11,6 +11,7 @@ var _enemy_hp: ProgressBar
 var _enemy_posture: ProgressBar
 var _enemy_name: Label
 var _status: Label
+var _fade: ColorRect
 
 
 func _ready() -> void:
@@ -25,6 +26,11 @@ func _ready() -> void:
 	_enemy_box.add_child(_enemy_name)
 	_enemy_hp = _bar(Color(0.75, 0.12, 0.12), Vector2(440, 42), Vector2(400, 12), _enemy_box)
 	_enemy_posture = _bar(Color(0.95, 0.7, 0.2), Vector2(490, 60), Vector2(300, 8), _enemy_box)
+	_fade = ColorRect.new()
+	_fade.color = Color(0, 0, 0, 0)
+	_fade.size = Vector2(1280, 720)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_fade)
 	_status = Label.new()
 	_status.position = Vector2(0, 300)
 	_status.size = Vector2(1280, 60)
@@ -35,8 +41,10 @@ func _ready() -> void:
 	add_child(_status)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
+	var dead := player != null and player.health.is_dead
+	_fade.color.a = move_toward(_fade.color.a, 0.8 if dead else 0.0, delta * (0.8 if dead else 2.5))
 	if player:
 		_set_bar(_player_hp, player.health.hp, player.health.max_hp)
 		_set_bar(_player_posture, player.posture.value, player.posture.max_posture)
