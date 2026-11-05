@@ -4,6 +4,12 @@ extends Node
 signal player_died
 ## Enemies reset to their spawn when this fires (placeholder for checkpoints).
 signal player_respawned
+## Akitsune drank from the gourd (the Warden may answer it).
+signal player_healed
+## A heal was refused: reason is "empty", "whole" or "busy".
+signal heal_refused(reason: String)
+## The gourd was refilled at a rest point.
+signal gourd_refilled
 ## Show a subtitle line (speaker may be empty) for `seconds`.
 signal subtitle(speaker: String, text: String, seconds: float)
 ## A boss changed phase; the HUD shows the title.

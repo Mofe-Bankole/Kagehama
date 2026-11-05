@@ -25,7 +25,7 @@ static func play(parent: Node, sound: StringName, volume_db: float = 0.0,
 ## impact doesn't hitch on shader compilation or audio generation.
 static func prewarm(parent: Node) -> void:
 	for sound: StringName in [&"deflect", &"block", &"hit", &"swing", &"warn", &"ring", &"release", &"choke",
-			&"draw", &"sheathe", &"dagger", &"bow_draw", &"arrow", &"thrust_warn", &"toll", &"counter"]:
+			&"draw", &"sheathe", &"dagger", &"bow_draw", &"arrow", &"thrust_warn", &"toll", &"counter", &"heal", &"refill"]:
 		_stream(sound)
 	spark(parent, Vector3(0, -50, 0), Color(1, 1, 1, 0.01), 1.0)
 
@@ -126,6 +126,10 @@ static func _synth(sound: StringName) -> PackedFloat32Array:
 			return _great_bell()
 		&"counter":
 			return _counter()
+		&"heal":
+			return _heal_sound()
+		&"refill":
+			return _refill_sound()
 	push_error("CombatFx: unknown sound %s" % sound)
 	return PackedFloat32Array()
 
@@ -356,6 +360,68 @@ static func _counter() -> PackedFloat32Array:
 		var t := float(i) / RATE
 		a[i] = a[i] * 1.1 + sin(TAU * 1568.0 * t) * exp(-6.0 * t) * 0.18
 	return a
+
+
+## Drinking: two soft gurgles, then a warm low chime.
+static func _heal_sound() -> PackedFloat32Array:
+	var dur := 1.1
+	var n := int(RATE * dur)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var lp := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		lp += (randf_range(-1.0, 1.0) - lp) * 0.06
+		var gurgle := 0.0
+		for g: float in [0.0, 0.16]:
+			var u := t - g
+			if u > 0.0 and u < 0.14:
+				gurgle += lp * 3.0 * sin(PI * u / 0.14) * (1.0 + sin(TAU * 18.0 * u))
+		var chime := 0.0
+		if t > 0.3:
+			var u := t - 0.3
+			chime = (sin(TAU * 523.3 * u) + 0.5 * sin(TAU * 784.0 * u) + 0.25 * sin(TAU * 1046.5 * u)) * exp(-2.6 * u)
+		out[i] = (gurgle * 0.35 + chime * 0.22)
+	return out
+
+
+## The gourd filled at a shrine: a low, quiet two-note chime.
+static func _refill_sound() -> PackedFloat32Array:
+	var n := int(RATE * 1.2)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		var s := sin(TAU * 392.0 * t) * exp(-2.5 * t)
+		if t > 0.18:
+			s += sin(TAU * 587.3 * (t - 0.18)) * exp(-2.5 * (t - 0.18))
+		out[i] = s * 0.2
+	return out
+
+
+## Warm motes rising around a body (healing).
+static func motes(parent: Node, at: Vector3) -> void:
+	for i in 10:
+		var mesh := SphereMesh.new()
+		mesh.radius = 0.025
+		mesh.height = 0.05
+		mesh.radial_segments = 6
+		mesh.rings = 3
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = Color(1.0, 0.82, 0.55, 0.9)
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(mi)
+		var a := TAU * i / 10.0
+		mi.global_position = at + Vector3(cos(a) * 0.35, randf_range(0.3, 1.2), sin(a) * 0.35)
+		var tween := mi.create_tween().set_parallel()
+		tween.tween_property(mi, "global_position:y", mi.global_position.y + randf_range(0.5, 0.9), 1.1)
+		tween.tween_property(mat, "albedo_color:a", 0.0, 1.1).set_delay(0.2)
+		tween.chain().tween_callback(mi.queue_free)
 
 
 ## Seamless music loop: low drone, optionally with a taiko pulse.

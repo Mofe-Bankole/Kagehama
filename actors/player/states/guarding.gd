@@ -15,6 +15,9 @@ func physics_update(delta: float) -> void:
 	if player.consume(&"dodge"):
 		finished.emit(&"Dodge")
 		return
+	if player.consume(&"heal") and player.can_heal(true):
+		finished.emit(&"Heal")
+		return
 	if player.consume(&"attack"):
 		finished.emit(&"Attack")
 		return

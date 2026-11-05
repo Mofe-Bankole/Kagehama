@@ -46,6 +46,16 @@ const RECOIL_TIME := 0.45
 ## Heavy while Yoin rings: iai cut that releases the ring at 1.5x bonus.
 @export var answering_cut: AttackData = preload("res://combat/data/player_answering_cut.tres")
 
+@export_group("Gourd")
+## Omiki gourd [Proposed name]: one heal item, three charges (canon).
+@export var gourd_charges_max: int = 3
+@export var gourd_heal: float = 40.0
+## Seconds into the drink at which the health returns.
+@export var gourd_drink_at: float = 0.65
+@export var gourd_duration: float = 1.1
+
+var gourd_charges: int = 3
+
 ## A dodge's last moment and the attack that follows it become a Shadow Step.
 const SHADOW_STEP_GRACE := 0.2
 ## A dodge toward an enemy within this cone (dot) and range is a Step-In.
@@ -146,7 +156,7 @@ func face(direction: Vector3, delta: float) -> void:
 
 
 const _ANIM_STATES := {&"Idle": &"idle", &"Move": &"move", &"Attack": &"attack", &"Guarding": &"guard",
-		&"Dodge": &"dodge", &"Stagger": &"hit", &"Broken": &"broken", &"Dead": &"dead", &"Cinematic": &"idle"}
+		&"Dodge": &"dodge", &"Stagger": &"hit", &"Broken": &"broken", &"Dead": &"dead", &"Cinematic": &"idle", &"Heal": &"heal"}
 
 
 ## For the character animator (read-only view of gameplay state).
@@ -166,7 +176,7 @@ func get_state_name() -> StringName:
 ## Buffers each fresh press exactly once, whether the engine reports it as
 ## just_pressed or only as a pressed edge (and catches sub-frame taps).
 func _read_presses() -> void:
-	for action: StringName in [&"attack", &"heavy_attack", &"dodge", &"guard"]:
+	for action: StringName in [&"attack", &"heavy_attack", &"dodge", &"guard", &"heal"]:
 		var down := Input.is_action_pressed(action)
 		var was_down: bool = _was_down.get(action, false)
 		var fresh := (down or Input.is_action_just_pressed(action)) and not was_down
@@ -214,6 +224,8 @@ func take_guard_press_age() -> float:
 func pick_action_state() -> StringName:
 	if consume(&"dodge"):
 		return &"Dodge"
+	if consume(&"heal") and can_heal(true):
+		return &"Heal"
 	if has_buffered(&"guard") or Input.is_action_pressed(&"guard"):
 		return &"Guarding"
 	if queue_heavy():
@@ -223,6 +235,28 @@ func pick_action_state() -> StringName:
 			pending_attack = shadow_step
 		return &"Attack"
 	return &""
+
+
+## Whether the gourd can be used now; optionally tells the HUD why not.
+func can_heal(report: bool = false) -> bool:
+	var reason := ""
+	if health.is_dead or posture.is_broken or get_state_name() in [&"Cinematic", &"Dead", &"Heal", &"Attack", &"Broken"]:
+		reason = "busy"
+	elif gourd_charges <= 0:
+		reason = "empty"
+	elif health.hp >= health.max_hp:
+		reason = "whole"
+	if reason != "" and report:
+		get_node(^"/root/Events").heal_refused.emit(reason)
+	return reason == ""
+
+
+## Refill at a rest point (and on respawn).
+func refill_gourd() -> bool:
+	if gourd_charges >= gourd_charges_max:
+		return false
+	gourd_charges = gourd_charges_max
+	return true
 
 
 ## Consumes a buffered heavy press and queues the right technique.
@@ -327,6 +361,7 @@ func respawn() -> void:
 	lock_on.release()
 	health.reset()
 	posture.reset()
+	gourd_charges = gourd_charges_max
 	global_position = _spawn
 	velocity = Vector3.ZERO
 	get_node(^"/root/Events").player_respawned.emit()

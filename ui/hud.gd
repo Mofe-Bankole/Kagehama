@@ -10,6 +10,32 @@ const SILENCED_HINT := "Yoin has been silenced. Your blade is still your own."
 const DEATH_TEXT := "Forgotten"
 const PLAYER_NAME := "AKITSUNE"
 const RING_COLOR := Color(0.72, 0.86, 1.0)
+const GOURD_COLOR := Color(0.72, 0.5, 0.26)
+const HEAL_COLOR := Color(1.0, 0.86, 0.6)
+const GOURD_LINES := {"empty": "The gourd is empty.", "whole": "You are whole."}
+const PHASE_NAMES := {1: "I  ·  THE GUARDIAN", 2: "II  ·  THE BROKEN PACT"}
+
+
+## Three gourd silhouettes: filled while charges remain.
+class GourdIcons extends Control:
+	var charges: int = 3
+	var max_charges: int = 3
+	var deny: float = 0.0
+	var glow: float = 0.0
+
+	func _draw() -> void:
+		for i in max_charges:
+			var c := Vector2(9 + i * 20, 10)
+			var full := i < charges
+			var col := GOURD_COLOR if full else Color(0.35, 0.3, 0.26, 0.6)
+			col = col.lerp(Color(0.9, 0.2, 0.15), deny).lerp(HEAL_COLOR, glow * (1.0 if full else 0.0))
+			if full:
+				draw_circle(c + Vector2(0, 3), 5.5, col)
+				draw_circle(c + Vector2(0, -4), 3.8, col)
+			else:
+				draw_arc(c + Vector2(0, 3), 5.5, 0, TAU, 16, col, 1.2, true)
+				draw_arc(c + Vector2(0, -4), 3.8, 0, TAU, 12, col, 1.2, true)
+			draw_line(c + Vector2(-3, -0.5), c + Vector2(3, -0.5), Color(0.55, 0.14, 0.1, col.a), 1.5)
 const GILT := Color(0.8, 0.7, 0.5)
 const INK := Color(0.02, 0.02, 0.03)
 
@@ -68,6 +94,11 @@ var _flash_tween: Tween
 var _cinematic: bool = false
 var _layout_size: Vector2 = Vector2.ZERO
 var _shown_bars: int = -1
+var _hp_label: Label
+var _gourds: GourdIcons
+var _phase_label: Label
+var _vignette: ColorRect
+var _bound_player: Player
 
 
 func _ready() -> void:
@@ -80,6 +111,13 @@ func _ready() -> void:
 	_player_block.add_child(name_label)
 	_player_hp = _bar(Vector2(0, 26), Vector2(300, 12), _player_block)
 	_player_hp.notches = 4
+	_hp_label = _label("", SERIF_LIGHT, 15, Color(0.85, 0.8, 0.72))
+	_hp_label.position = Vector2(310, 18)
+	_player_block.add_child(_hp_label)
+	_gourds = GourdIcons.new()
+	_gourds.position = Vector2(0, 46)
+	_gourds.size = Vector2(80, 22)
+	_player_block.add_child(_gourds)
 
 	# Player posture, centred at the bottom.
 	_player_posture = _bar(Vector2(470, 664), Vector2(340, 8), self)
@@ -117,6 +155,20 @@ func _ready() -> void:
 	_enemy_hp.notches = 4
 	_enemy_posture = _bar(Vector2(500, 60), Vector2(280, 7), _enemy_block)
 	_posture_style(_enemy_posture)
+	_phase_label = _label("", SERIF_LIGHT, 14, Color(0.78, 0.72, 0.62))
+	_phase_label.size = Vector2(1280, 20)
+	_phase_label.position = Vector2(0, 92)
+	_phase_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_enemy_block.add_child(_phase_label)
+	# Low-health vignette (a faint red breath at the edges).
+	_vignette = ColorRect.new()
+	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vs := ShaderMaterial.new()
+	vs.shader = Shader.new()
+	vs.shader.code = "shader_type canvas_item;\nuniform float amount = 0.0;\nvoid fragment() {\n\tvec2 d = UV - 0.5;\n\tfloat v = smoothstep(0.35, 0.75, length(d * vec2(1.2, 1.0)));\n\tCOLOR = vec4(0.45, 0.02, 0.02, v * amount);\n}\n"
+	_vignette.material = vs
+	add_child(_vignette)
+	move_child(_vignette, 0)
 
 	# First-time hints.
 	_hint = _label("", SERIF_LIGHT, 22, RING_COLOR)
@@ -186,6 +238,8 @@ func _layout() -> void:
 	_hint.position = Vector2(0, vs.y - 168)
 	_hint.size.x = vs.x
 	_fade.size = vs
+	_vignette.size = vs
+	_phase_label.size.x = vs.x
 	_status.position = Vector2(0, vs.y * 0.5 - 60)
 	_status.size.x = vs.x
 	_subtitle.position = Vector2(vs.x * 0.15, vs.y - 230)
@@ -219,6 +273,15 @@ func _process(delta: float) -> void:
 	_was_dead = dead
 
 	_bind_blade(player.blade_slot)
+	_bind_player(player)
+	_hp_label.text = "%d / %d" % [ceili(player.health.hp), int(player.health.max_hp)]
+	_gourds.charges = player.gourd_charges
+	_gourds.max_charges = player.gourd_charges_max
+	_gourds.deny = move_toward(_gourds.deny, 0.0, delta * 2.0)
+	_gourds.glow = move_toward(_gourds.glow, 0.0, delta * 1.2)
+	_gourds.queue_redraw()
+	var low := clampf(1.0 - player.health.hp / (player.health.max_hp * 0.25), 0.0, 1.0) if not dead else 0.0
+	(_vignette.material as ShaderMaterial).set_shader_parameter(&"amount", low * (0.55 + 0.25 * sin(Time.get_ticks_msec() * 0.004)))
 	var ability := player.blade_slot.ability
 	var ringing := ability != null and ability.posture_bonus() > 0.0
 	_ring.amount = clampf(float(ability.get(&"time_left")) / 1.2, 0.0, 1.0) if ringing else 0.0
@@ -250,6 +313,11 @@ func _process(delta: float) -> void:
 			_shown_bars = int(bars)
 			_enemy_block.queue_redraw()
 		_enemy_hp.set_values(health.hp, health.max_hp)
+		var phase: Variant = enemy.get(&"phase")
+		_phase_label.text = PHASE_NAMES.get(int(phase), "") if phase != null else ""
+		var bronze := phase != null and int(phase) == 2
+		_enemy_hp.fill_color = Color(0.55, 0.22, 0.08) if bronze else Color(0.62, 0.09, 0.08)
+		_enemy_hp.fill_light = Color(0.88, 0.5, 0.22) if bronze else Color(0.86, 0.22, 0.16)
 		_update_posture(_enemy_posture, posture)
 
 
@@ -311,6 +379,25 @@ func _on_flash(color: Color, hold: float, fade: float) -> void:
 	_flash_tween.tween_property(_flash, "color:a", 0.0, fade)
 
 
+func _bind_player(player: Player) -> void:
+	if player == _bound_player:
+		return
+	_bound_player = player
+	player.health.healed.connect(func(_a: float) -> void: _player_hp.flash(HEAL_COLOR))
+	var events := get_node(^"/root/Events")
+	events.heal_refused.connect(func(reason: String) -> void:
+		_gourds.deny = 1.0
+		if GOURD_LINES.has(reason):
+			_hint.text = GOURD_LINES[reason]
+			_hint.add_theme_color_override(&"font_color", Color(0.85, 0.75, 0.62))
+			_hint_time = 1.6)
+	events.gourd_refilled.connect(func() -> void:
+		_gourds.glow = 1.0
+		_hint.text = "The gourd is filled at the shrine."
+		_hint.add_theme_color_override(&"font_color", HEAL_COLOR)
+		_hint_time = 2.4)
+
+
 func _bind_blade(slot: BladeSlot) -> void:
 	if slot == _bound_slot:
 		return
@@ -326,6 +413,7 @@ func _show_hint_once(text: String) -> void:
 		return
 	_shown_hints[text] = true
 	_hint.text = text
+	_hint.add_theme_color_override(&"font_color", RING_COLOR)
 	_hint_time = 4.0
 
 

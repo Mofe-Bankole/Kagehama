@@ -24,6 +24,14 @@ var _shown: float = 1.0
 var _trail: float = 1.0
 var _trail_hold: float = 0.0
 var _time: float = 0.0
+var _flash_t: float = 0.0
+var _flash_color: Color = Color.WHITE
+
+
+## A brief glow along the bar (healing).
+func flash(color: Color) -> void:
+	_flash_color = color
+	_flash_t = 1.0
 
 
 func set_values(new_value: float, new_max: float) -> void:
@@ -43,6 +51,7 @@ func snap() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_flash_t = maxf(_flash_t - delta * 1.3, 0.0)
 	var target := clampf(value / maxf(max_value, 0.001), 0.0, 1.0)
 	_shown = lerpf(_shown, target, 1.0 - exp(-18.0 * delta))
 	if _trail_hold > 0.0:
@@ -73,6 +82,11 @@ func _draw() -> void:
 		# Wet highlight along the top of the ink.
 		var hl := Color(1, 1, 1, 0.18 + glow * 0.2)
 		draw_line(Vector2(fr.x + tip, 1.0), Vector2(fr.y - tip, 1.0), hl, 1.0, true)
+	if _flash_t > 0.0 and _shown > 0.002:
+		var fr2 := _span(_shown)
+		var c := _flash_color
+		c.a = 0.55 * _flash_t
+		_stroke(fr2.x, fr2.y, -1.0, h + 1.0, tip + 1.0, c, Color(c, c.a * 0.3))
 	# Notches.
 	if notches > 1:
 		for i in range(1, notches):

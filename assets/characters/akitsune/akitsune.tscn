@@ -11,6 +11,37 @@
 [ext_resource type="ArrayMesh" path="res://assets/weapons/katana_saya.tres" id="10_saya"]
 [ext_resource type="Script" path="res://assets/characters/weapon_holster.gd" id="11_holster"]
 
+[sub_resource type="StandardMaterial3D" id="Mat_gourd"]
+albedo_color = Color(0.55, 0.38, 0.2, 1)
+roughness = 0.35
+clearcoat_enabled = true
+
+[sub_resource type="SphereMesh" id="Mesh_gourd_low"]
+material = SubResource("Mat_gourd")
+radius = 0.06
+height = 0.12
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="Mesh_gourd_high"]
+material = SubResource("Mat_gourd")
+radius = 0.042
+height = 0.084
+radial_segments = 10
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="Mat_cord"]
+albedo_color = Color(0.5, 0.12, 0.1, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="Mesh_cord"]
+material = SubResource("Mat_cord")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.012
+radial_segments = 10
+rings = 1
+
 [node name="Akitsune" type="Node3D" node_paths=PackedStringArray("model")]
 transform = Transform3D(-0.84, 0, 0, 0, 0.84, 0, 0, 0, -0.84, 0, 0, 0)
 script = ExtResource("1_skin")
@@ -58,6 +89,37 @@ z_axis = Vector3(0, 1, 0)
 mesh = ExtResource("10_saya")
 
 [node name="SheathSlot" type="Node3D" parent="Hips/SayaMount"]
+
+[node name="GourdHip" type="Node3D" parent="Hips"]
+script = ExtResource("7_mount")
+offset = Vector3(-0.22, 0.0, 0.06)
+y_axis = Vector3(0, 1, 0)
+z_axis = Vector3(0, 0, 1)
+
+[node name="Gourd" type="Node3D" parent="Hips/GourdHip"]
+
+[node name="Low" type="MeshInstance3D" parent="Hips/GourdHip/Gourd"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
+mesh = SubResource("Mesh_gourd_low")
+
+[node name="High" type="MeshInstance3D" parent="Hips/GourdHip/Gourd"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("Mesh_gourd_high")
+
+[node name="Cord" type="MeshInstance3D" parent="Hips/GourdHip/Gourd"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.012, 0)
+mesh = SubResource("Mesh_cord")
+
+[node name="LeftHand" type="BoneAttachment3D" parent="."]
+bone_name = "LeftHand"
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Samurai_metarig/GeneralSkeleton")
+
+[node name="GourdGrip" type="Node3D" parent="LeftHand"]
+script = ExtResource("7_mount")
+offset = Vector3(0.08, -0.02, 0.03)
+y_axis = Vector3(0, 1, 0)
+z_axis = Vector3(0, 0, 1)
 
 [node name="Holster" type="Node" parent="."]
 script = ExtResource("11_holster")

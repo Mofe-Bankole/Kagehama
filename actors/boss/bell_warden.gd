@@ -40,6 +40,9 @@ func _ready() -> void:
 	super()
 	_phase_one_data = data
 	display_name = "The Bell Warden"
+	get_node(^"/root/Events").player_healed.connect(func() -> void:
+		if _engaged and state != Mode.FINALE and state != Mode.DEAD:
+			_say("Mending what should end.", 2.2))
 
 
 func _physics_process(delta: float) -> void:

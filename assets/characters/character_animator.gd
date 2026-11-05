@@ -24,6 +24,11 @@ extends Node
 ## Clip for standing still out of combat. The Bell Warden uses "stance":
 ## he never idles or looks around.
 @export var idle_clip: StringName = &"idle"
+## Optional gourd (healing item): travels hip -> left hand -> hip while drinking.
+@export var gourd: Node3D
+@export var gourd_hip: Node3D
+@export var gourd_hand: Node3D
+@export var holster: WeaponHolster
 ## Above this ground speed (m/s) the run clip plays; below it the walk clip.
 @export var run_threshold: float = 2.3
 ## Below this, out of combat, the walk is a cautious slow walk.
@@ -58,6 +63,7 @@ func _process(delta: float) -> void:
 	if state != _state:
 		_enter(state)
 	_update_carrier(state, in_combat, delta)
+	_update_heal(state)
 	var speed := Vector2(fighter.velocity.x, fighter.velocity.z).length()
 	if state == &"dead" or state == &"dodge" or state == &"finale":
 		pose.caution = move_toward(pose.caution, 0.0, delta * 4.0)
@@ -73,6 +79,18 @@ func _process(delta: float) -> void:
 		_play(&"stance" if combat else idle_clip, 1.0)
 	var cautious := not combat and speed > 0.15 and speed < slow_threshold
 	pose.caution = move_toward(pose.caution, 1.0 if cautious else 0.0, delta * 3.0)
+
+
+## Drinking from the gourd: reach to the hip, raise to the lips, return.
+func _update_heal(state: StringName) -> void:
+	if gourd == null:
+		return
+	var t: float = fighter.get_meta(&"heal_progress", 0.0) if state == &"heal" else 0.0
+	pose.reach_tanto = clampf(t / 0.28, 0.0, 1.0) * (1.0 - clampf((t - 0.3) / 0.15, 0.0, 1.0)) if state == &"heal" else move_toward(pose.reach_tanto, 0.0, 0.1)
+	pose.drink = clampf((t - 0.3) / 0.2, 0.0, 1.0) * (1.0 - clampf((t - 0.82) / 0.15, 0.0, 1.0))
+	var want := gourd_hand if state == &"heal" and t >= 0.26 and t < 0.9 else gourd_hip
+	if gourd.get_parent() != want and not holster.is_moving(gourd):
+		holster.move(gourd, want, 0.16)
 
 
 func _update_carrier(state: StringName, in_combat: bool, delta: float) -> void:

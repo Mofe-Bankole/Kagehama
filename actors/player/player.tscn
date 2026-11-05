@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://assets/characters/akitsune/akitsune.tscn" id="24_akitsune"]
 [ext_resource type="Script" path="res://assets/characters/character_animator.gd" id="25_animator"]
 [ext_resource type="Script" path="res://actors/player/states/cinematic.gd" id="26_cinematic"]
+[ext_resource type="Script" path="res://actors/player/states/heal.gd" id="27_heal"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.4
@@ -136,6 +137,9 @@ script = ExtResource("11_dead")
 [node name="Cinematic" type="Node" parent="StateMachine"]
 script = ExtResource("26_cinematic")
 
+[node name="Heal" type="Node" parent="StateMachine"]
+script = ExtResource("27_heal")
+
 [node name="Health" type="Node" parent="."]
 script = ExtResource("12_health")
 
@@ -229,10 +233,14 @@ sword = NodePath("../Visual/Akitsune/RightHand/Grip/Katana")
 
 [node name="Akitsune" parent="Visual" instance=ExtResource("24_akitsune")]
 
-[node name="CharacterAnimator" type="Node" parent="." node_paths=PackedStringArray("fighter", "anim_player", "pose", "fall_root", "carrier")]
+[node name="CharacterAnimator" type="Node" parent="." node_paths=PackedStringArray("fighter", "anim_player", "pose", "fall_root", "carrier", "gourd", "gourd_hip", "gourd_hand", "holster")]
 script = ExtResource("25_animator")
 fighter = NodePath("..")
 anim_player = NodePath("../Visual/Akitsune/AnimationPlayer")
 pose = NodePath("../Visual/Akitsune/Model/Samurai_metarig/GeneralSkeleton/CombatPose")
 fall_root = NodePath("../Visual")
 carrier = NodePath("../Visual/Akitsune/SwordCarrier")
+gourd = NodePath("../Visual/Akitsune/Hips/GourdHip/Gourd")
+gourd_hip = NodePath("../Visual/Akitsune/Hips/GourdHip")
+gourd_hand = NodePath("../Visual/Akitsune/LeftHand/GourdGrip")
+holster = NodePath("../Visual/Akitsune/Holster")

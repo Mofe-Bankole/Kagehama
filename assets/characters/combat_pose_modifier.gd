@@ -24,6 +24,8 @@ var caution: float = 0.0
 ## 0..1: left hand to the tanto at the front of the obi / to the bow on the back.
 var reach_tanto: float = 0.0
 var reach_back: float = 0.0
+## 0..1: left hand raised to the lips (drinking from the gourd).
+var drink: float = 0.0
 ## Left hand joins the sword grip (false while it holds a dagger or bow).
 var two_handed: bool = true
 ## Finale (Bell Warden): kneel, then hands to the abdomen, then bow forward.
@@ -111,6 +113,14 @@ func _process_modification() -> void:
 	if reach_tanto > 0.0:
 		_aim(sk, "LeftUpperArm", "LeftLowerArm", Vector3(-0.1, -0.8, 0.4), reach_tanto)
 		_aim(sk, "LeftLowerArm", "LeftHand", Vector3(-0.85, -0.25, 0.25), reach_tanto)
+	if drink > 0.0:
+		_aim(sk, "LeftUpperArm", "LeftLowerArm", Vector3(0.3, -0.3, 0.85), drink)
+		_aim(sk, "LeftLowerArm", "LeftHand", Vector3(-0.5, 0.78, 0.25), drink)
+		var hd := sk.find_bone("Head")
+		if hd >= 0:
+			var g := sk.get_bone_global_pose(hd)
+			g.basis = Basis(Vector3.RIGHT, deg_to_rad(-18.0) * drink) * g.basis
+			sk.set_bone_global_pose(hd, g)
 	if reach_back > 0.0:
 		_aim(sk, "LeftUpperArm", "LeftLowerArm", Vector3(-0.2, 0.75, 0.1), reach_back)
 		_aim(sk, "LeftLowerArm", "LeftHand", Vector3(-0.55, 0.45, -0.6), reach_back)
