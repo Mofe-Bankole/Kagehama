@@ -62,7 +62,7 @@ root_node = NodePath("../Model")
 libraries = {
 &"": ExtResource("4_anims")
 }
-autoplay = &"idle"
+autoplay = &"stance"
 
 [node name="RightHand" type="BoneAttachment3D" parent="."]
 bone_name = "RightHand"

@@ -21,6 +21,9 @@ extends Node
 @export var carrier: Node
 ## Seconds of calm before the sword goes back in the saya.
 @export var sheathe_delay: float = 2.5
+## Clip for standing still out of combat. The Bell Warden uses "stance":
+## he never idles or looks around.
+@export var idle_clip: StringName = &"idle"
 ## Walk clip covers this speed at scale 1; run clip likewise.
 @export var walk_clip_speed: float = 1.5
 @export var run_clip_speed: float = 5.0
@@ -63,7 +66,7 @@ func _process(delta: float) -> void:
 	elif speed > 0.4:
 		_play(&"guard_walk" if combat else &"walk", clampf(speed / walk_clip_speed, 0.7, 1.8))
 	else:
-		_play(&"stance" if combat else &"idle", 1.0)
+		_play(&"stance" if combat else idle_clip, 1.0)
 
 
 func _update_carrier(state: StringName, in_combat: bool, delta: float) -> void:

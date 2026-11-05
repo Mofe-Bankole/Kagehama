@@ -44,3 +44,4 @@ anim_player = NodePath("../Visual/WardenVisual/AnimationPlayer")
 pose = NodePath("../Visual/WardenVisual/Model/Samurai_metarig/GeneralSkeleton/CombatPose")
 fall_root = NodePath("../Visual")
 animate_death = false
+idle_clip = &"stance"
