@@ -95,6 +95,9 @@ func _update_carrier(state: StringName, in_combat: bool, delta: float) -> void:
 			CombatFx.arc(fighter.get_tree().current_scene, xf, Color(0.8, 0.9, 1.0, 0.9), 3.0)
 	# Iai techniques snap the blade home and draw it on the cut.
 	var attack := pose.runner.attack if pose.runner.is_running() else null
+	# No swing with a sheathed blade: an attack completes any draw at once.
+	if attack and attack.pose != &"iai" and carrier.has_method(&"ensure_in_hand"):
+		carrier.ensure_in_hand()
 	if attack != _last_attack:
 		_last_attack = attack
 		if attack and attack.pose == &"iai":

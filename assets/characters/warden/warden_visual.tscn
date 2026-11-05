@@ -8,11 +8,13 @@
 [ext_resource type="Script" path="res://assets/characters/weapon_mount.gd" id="6_mount"]
 [ext_resource type="Script" path="res://assets/characters/warden/warden_arms.gd" id="7_arms"]
 [ext_resource type="ArrayMesh" path="res://assets/weapons/wasurene.tres" id="8_wasurene"]
-[ext_resource type="ArrayMesh" path="res://assets/weapons/katana_saya.tres" id="9_saya"]
+[ext_resource type="ArrayMesh" path="res://assets/weapons/wasurene_saya.tres" id="9_saya"]
 [ext_resource type="ArrayMesh" path="res://assets/weapons/tanto.tres" id="10_tanto"]
 [ext_resource type="ArrayMesh" path="res://assets/weapons/tanto_saya.tres" id="11_tsaya"]
 [ext_resource type="ArrayMesh" path="res://assets/weapons/yumi.tres" id="12_yumi"]
 [ext_resource type="ArrayMesh" path="res://assets/weapons/arrow.tres" id="13_arrow"]
+[ext_resource type="Script" path="res://assets/characters/weapon_holster.gd" id="14_holster"]
+[ext_resource type="Script" path="res://assets/characters/warden/bow_string.gd" id="15_string"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_bronze"]
 albedo_color = Color(0.36, 0.26, 0.15, 1)
@@ -149,6 +151,10 @@ z_axis = Vector3(0, 0, -1)
 [node name="Yumi" type="MeshInstance3D" parent="Chest/BowBack"]
 mesh = ExtResource("12_yumi")
 
+[node name="String" type="Node3D" parent="Chest/BowBack/Yumi" node_paths=PackedStringArray("draw_hand")]
+script = ExtResource("15_string")
+draw_hand = NodePath("../../../../RightHand/ArrowGrip")
+
 [node name="BellMount" type="Node3D" parent="Chest"]
 script = ExtResource("6_mount")
 offset = Vector3(0, -0.02, 0.19)
@@ -171,9 +177,15 @@ z_axis = Vector3(0, 0, 1)
 [node name="Shimenawa" type="MeshInstance3D" parent="Chest/ShoulderRope" groups=["no_tint"]]
 mesh = SubResource("Mesh_rope")
 
-[node name="Arms" type="Node" parent="." node_paths=PackedStringArray("pose", "wasurene", "tanto", "yumi", "arrow", "right_grip", "left_grip", "bow_grip", "katana_sheath", "tanto_sheath", "bow_back", "chest_bell")]
+[node name="Holster" type="Node" parent="."]
+script = ExtResource("14_holster")
+
+[node name="Arms" type="Node" parent="." node_paths=PackedStringArray("pose", "holster", "wasurene", "tanto", "yumi", "arrow", "bow_string", "right_grip", "left_grip", "bow_grip", "katana_sheath", "tanto_sheath", "bow_back", "arrow_nock", "chest_bell")]
 script = ExtResource("7_arms")
 pose = NodePath("../Model/Samurai_metarig/GeneralSkeleton/CombatPose")
+holster = NodePath("../Holster")
+bow_string = NodePath("../Chest/BowBack/Yumi/String")
+arrow_nock = NodePath("../RightHand/ArrowGrip")
 wasurene = NodePath("../RightHand/Grip/Wasurene")
 tanto = NodePath("../Hips/TantoMount/TantoSlot/Tanto")
 yumi = NodePath("../Chest/BowBack/Yumi")

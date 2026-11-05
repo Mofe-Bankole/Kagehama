@@ -11,13 +11,29 @@ extends SceneTree
 
 const OUT := "res://assets/weapons/"
 
+## Per-weapon look, read by _sword / _saya / _blade_section (set before each).
+var style: Dictionary = {}
+
 
 func _initialize() -> void:
+	style = {}
 	_save("katana", _sword(0.70, 0.032, 0.0072, 0.09, 0.26, true, Color(0.78, 0.8, 0.83), Color(0.95, 0.95, 0.92)))
-	_save("wasurene", _sword(0.72, 0.034, 0.0078, 0.085, 0.27, true, Color(0.42, 0.33, 0.22), Color(0.72, 0.55, 0.3)))
-	_save("tanto", _sword(0.25, 0.024, 0.0068, 0.008, 0.11, false, Color(0.78, 0.8, 0.83), Color(0.95, 0.95, 0.92)))
+	# Wasurene: forged from the bell's cracked lip. Bronze blade with a dark
+	# edge band, four-lobed (mokko) patinated tsuba, dark brown ito.
+	style = {"lobes": 4, "iron": Color(0.2, 0.24, 0.18), "habaki": Color(0.45, 0.33, 0.18),
+			"ito": Color(0.16, 0.1, 0.07), "same": Color(0.6, 0.55, 0.45)}
+	_save("wasurene", _sword(0.72, 0.034, 0.0078, 0.085, 0.27, true, Color(0.46, 0.35, 0.22), Color(0.24, 0.17, 0.1)))
+	# Tanto: hira-zukuri (flat-ground, no ridge), almost straight, aikuchi
+	# mount (no guard), plain black-lacquered grip.
+	style = {"hira": true, "plain_grip": true, "ito": Color(0.05, 0.045, 0.045), "iron": Color(0.62, 0.6, 0.56)}
+	_save("tanto", _sword(0.24, 0.026, 0.0062, 0.004, 0.11, false, Color(0.8, 0.82, 0.85), Color(0.95, 0.95, 0.92)))
+	style = {}
 	_save("katana_saya", _saya(0.74, 0.036, 0.026, 0.06))
-	_save("tanto_saya", _saya(0.27, 0.03, 0.022, 0.008))
+	style = {"trim": Color(0.45, 0.33, 0.18)}
+	_save("wasurene_saya", _saya(0.76, 0.038, 0.027, 0.055))
+	style = {"trim": Color(0.62, 0.6, 0.56)}
+	_save("tanto_saya", _saya(0.26, 0.032, 0.02, 0.004))
+	style = {}
 	_save("yumi", _yumi())
 	_save("arrow", _arrow())
 	quit()
@@ -88,6 +104,16 @@ func _oval(y: float, rx: float, rz: float, sides: int, z_off: float = 0.0) -> Ar
 	return ring
 
 
+## Tsuba outline: an oval, optionally pinched into `lobes` (mokko shape).
+func _lobed(y: float, rx: float, rz: float, sides: int, lobes: int) -> Array:
+	var ring := []
+	for i in sides:
+		var a := TAU * i / sides
+		var k := 1.0 - (0.14 * absf(sin(a * lobes * 0.5)) if lobes > 0 else 0.0)
+		ring.append(Vector3(cos(a) * rx * k, y, sin(a) * rz * k))
+	return ring
+
+
 ## Curve (sori) of a blade of length l at height y: z offset of the centreline.
 func _sori(y: float, l: float, depth: float) -> float:
 	var t := clampf(y / l, 0.0, 1.0)
@@ -134,26 +160,27 @@ func _sword(nagasa: float, width: float, thick: float, sori: float, grip: float,
 	_cap(blade, rings[0], Vector3(0, habaki_h, 0), steel_dark, true)
 
 	# Habaki: copper collar around the blade base.
-	var copper := Color(0.62, 0.4, 0.24)
+	var copper: Color = style.get("habaki", Color(0.62, 0.4, 0.24))
 	var h0 := _oval(0.0, thick * 0.9 + 0.003, width * 0.55 + 0.002, 8)
 	var h1 := _oval(habaki_h, thick * 0.7 + 0.002, width * 0.52 + 0.001, 8)
 	_band(fittings, h0, h1, copper)
 	_cap(fittings, h1, Vector3(0, habaki_h, 0), copper, false)
 
-	var iron := Color(0.1, 0.095, 0.09)
+	var iron: Color = style.get("iron", Color(0.1, 0.095, 0.09))
+	var lobes: int = style.get("lobes", 0)
 	var y_grip_top := 0.0
 	if with_tsuba:
 		# Seppa (thin washers) and the oval tsuba with a raised rim.
 		var s0 := _oval(0.0, 0.017, 0.024, 12)
 		var s1 := _oval(-0.002, 0.017, 0.024, 12)
 		_band(fittings, s0, s1, copper.darkened(0.3))
-		var t0 := _oval(-0.002, 0.036, 0.04, 20)
-		var t1 := _oval(-0.009, 0.036, 0.04, 20)
+		var t0 := _lobed(-0.002, 0.036, 0.04, 24, lobes)
+		var t1 := _lobed(-0.009, 0.036, 0.04, 24, lobes)
 		_band(fittings, t0, t1, iron)
 		_cap(fittings, t0, Vector3(0, -0.002, 0), iron.lightened(0.05), false)
 		_cap(fittings, t1, Vector3(0, -0.009, 0), iron, true)
-		var r0 := _oval(-0.0015, 0.0375, 0.0415, 20)
-		var r1 := _oval(-0.0095, 0.0375, 0.0415, 20)
+		var r0 := _lobed(-0.0015, 0.0375, 0.0415, 24, lobes)
+		var r1 := _lobed(-0.0095, 0.0375, 0.0415, 24, lobes)
 		_band(fittings, r0, r1, iron.lightened(0.08))
 		y_grip_top = -0.011
 	# Fuchi: metal collar at the top of the grip.
@@ -163,8 +190,9 @@ func _sword(nagasa: float, width: float, thick: float, sori: float, grip: float,
 	_cap(fittings, fu0, Vector3(0, y_grip_top, 0), iron, false)
 
 	# Tsuka: samegawa under raised diamond ito wrap.
-	var ito := Color(0.08, 0.07, 0.11)
-	var same := Color(0.82, 0.79, 0.7)
+	var ito: Color = style.get("ito", Color(0.08, 0.07, 0.11))
+	var same: Color = style.get("same", Color(0.82, 0.79, 0.7))
+	var plain: bool = style.get("plain_grip", false)
 	var sides := 16
 	var steps := 44
 	var y0 := y_grip_top - 0.014
@@ -183,8 +211,8 @@ func _sword(nagasa: float, width: float, thick: float, sori: float, grip: float,
 			# Diamond lattice: two helical ribbons crossing.
 			var d1 := absf(fposmod(u * 2.0 + v * 9.0, 1.0) - 0.5)
 			var d2 := absf(fposmod(u * 2.0 - v * 9.0, 1.0) - 0.5)
-			var on_ito := not (d1 > 0.3 and d2 > 0.3) or s == 0 or s == steps
-			var r := 1.0 + (0.06 if on_ito else 0.0)
+			var on_ito := plain or not (d1 > 0.3 and d2 > 0.3) or s == 0 or s == steps
+			var r := 1.0 + (0.06 if on_ito and not plain else 0.0)
 			ring.append(Vector3(cos(a) * 0.0125 * r * taper, y, sin(a) * 0.016 * r * taper))
 			ring_c.append(ito if on_ito else same)
 		if prev.size():
@@ -196,7 +224,9 @@ func _sword(nagasa: float, width: float, thick: float, sori: float, grip: float,
 				# Ito ribbons cross; samegawa shows only in the diamond windows.
 				var e1 := absf(fposmod(uc * 2.0 + vc * 9.0, 1.0) - 0.5)
 				var e2 := absf(fposmod(uc * 2.0 - vc * 9.0, 1.0) - 0.5)
-				var c := same if (e1 > 0.3 and e2 > 0.3) else ito
+				var c := same if (e1 > 0.3 and e2 > 0.3) and not plain else ito
+				if plain and absf(vc - 0.5) < 0.05:
+					c = iron  # menuki band on the plain grip
 				_tri(wrap, prev[i], ring[i], ring[j], c)
 				_tri(wrap, prev[i], ring[j], prev[j], c)
 		prev = ring
@@ -223,7 +253,8 @@ func _blade_section(y: float, nagasa: float, width: float, thick: float, sori: f
 	var zc := _sori(y, nagasa, sori)
 	var mune := zc - w * 0.5
 	var edge := zc + w * 0.5
-	var shinogi := mune + w * 0.32
+	# Shinogi-zukuri ridge a third of the way across; hira-zukuri is flat-ground.
+	var shinogi := mune + w * (0.06 if style.get("hira", false) else 0.32)
 	return [
 		Vector3(0, y, mune - 0.0012 * scale),
 		Vector3(-k * 0.42, y, mune + 0.0004),
@@ -252,7 +283,7 @@ func _saya(length: float, wz: float, wx: float, sori: float) -> ArrayMesh:
 	var horn := SurfaceTool.new()
 	horn.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var black := Color(0.045, 0.04, 0.042)
-	var bone := Color(0.72, 0.68, 0.6)
+	var bone: Color = style.get("trim", Color(0.72, 0.68, 0.6))
 	var segs := 14
 	var prev := []
 	for i in segs + 1:
@@ -300,8 +331,8 @@ func _saya(length: float, wz: float, wx: float, sori: float) -> ArrayMesh:
 func _yumi() -> ArrayMesh:
 	var stave := SurfaceTool.new()
 	stave.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var top := 1.25
-	var bottom := 0.62
+	var top := 1.4
+	var bottom := 0.72
 	var segs := 30
 	var black := Color(0.06, 0.05, 0.05)
 	var rattan := Color(0.55, 0.42, 0.26)
@@ -328,6 +359,13 @@ func _yumi() -> ArrayMesh:
 			_band(stave, prev, ring, black, true, prev_c, ring_c)
 		prev = ring
 		prev_c = ring_c
+	# Horn nocks (hazu) at both tips.
+	var horn := Color(0.62, 0.56, 0.44)
+	for tip_y: float in [top, -bottom]:
+		var tz := 0.05
+		var n0 := _oval(tip_y - signf(tip_y) * 0.04, 0.009, 0.011, 6, tz)
+		var n1 := _oval(tip_y + signf(tip_y) * 0.015, 0.006, 0.007, 6, tz)
+		_band(stave, n0, n1, horn)
 	var mesh := stave.commit()
 	mesh.surface_set_material(0, _mat(Color.WHITE, 0.0, 0.4, true))
 	return mesh

@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://assets/characters/sword_carrier.gd" id="8_carrier"]
 [ext_resource type="ArrayMesh" path="res://assets/weapons/katana.tres" id="9_katana"]
 [ext_resource type="ArrayMesh" path="res://assets/weapons/katana_saya.tres" id="10_saya"]
+[ext_resource type="Script" path="res://assets/characters/weapon_holster.gd" id="11_holster"]
 
 [node name="Akitsune" type="Node3D" node_paths=PackedStringArray("model")]
 transform = Transform3D(-0.84, 0, 0, 0, 0.84, 0, 0, 0, -0.84, 0, 0, 0)
@@ -58,9 +59,13 @@ mesh = ExtResource("10_saya")
 
 [node name="SheathSlot" type="Node3D" parent="Hips/SayaMount"]
 
-[node name="SwordCarrier" type="Node" parent="." node_paths=PackedStringArray("sword", "hand_mount", "saya_mount", "pose")]
+[node name="Holster" type="Node" parent="."]
+script = ExtResource("11_holster")
+
+[node name="SwordCarrier" type="Node" parent="." node_paths=PackedStringArray("sword", "hand_mount", "saya_mount", "pose", "holster")]
 script = ExtResource("8_carrier")
 sword = NodePath("../RightHand/Grip/Katana")
 hand_mount = NodePath("../RightHand/Grip")
 saya_mount = NodePath("../Hips/SayaMount/SheathSlot")
 pose = NodePath("../Model/Samurai_metarig/GeneralSkeleton/CombatPose")
+holster = NodePath("../Holster")
