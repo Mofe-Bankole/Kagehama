@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/estate/estate_gate.gd" id="1_gate"]
+[ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://actors/enemies/retainer/retainer.tscn" id="3_retainer"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="5_overlay"]
+[ext_resource type="Script" path="res://world/scene_portal.gd" id="6_portal"]
+[ext_resource type="Script" path="res://world/rest_point.gd" id="7_rest"]
+
+[sub_resource type="SphereShape3D" id="Shape_rest"]
+radius = 2.4
+
+[sub_resource type="BoxShape3D" id="Shape_portal"]
+size = Vector3(4.4, 3, 1.2)
+
+[node name="EstateGate" type="Node3D"]
+script = ExtResource("1_gate")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 30)
+
+[node name="RetainerGate" parent="." instance=ExtResource("3_retainer")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.6, 0, 11)
+
+[node name="RetainerInner" parent="." instance=ExtResource("3_retainer")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.8, 0, -7)
+
+[node name="HUD" parent="." instance=ExtResource("4_hud")]
+
+[node name="DebugOverlay" parent="." instance=ExtResource("5_overlay")]
+
+[node name="RestGate" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.9, 28.5)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("7_rest")
+
+[node name="Shape" type="CollisionShape3D" parent="RestGate"]
+shape = SubResource("Shape_rest")
+
+[node name="PathToCourtyard" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -16.8)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("6_portal")
+target_scene = "res://world/estate/warden_arena.tscn"
+
+[node name="Shape" type="CollisionShape3D" parent="PathToCourtyard"]
+shape = SubResource("Shape_portal")

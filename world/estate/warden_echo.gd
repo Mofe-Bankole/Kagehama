@@ -108,8 +108,9 @@ func play() -> void:
 	body.mesh = capsule
 	body.material_override = _ghost_mat
 	add_child(body)
-	body.global_position = b + Vector3(-4.6, 0.3, 4.2)
-	body.rotation = Vector3(0, 0.4, PI * 0.5)
+	# On the lord's veranda (east), facing the bell.
+	body.global_position = Vector3(12.6, 0.95, b.z + 7.5)
+	body.rotation = Vector3(0, 0.0, PI * 0.5)
 	_ghosts.append(body)
 	create_tween().tween_property(_ghost_mat, "albedo_color:a", 0.42, 2.0)
 	_shot(b + Vector3(4.2, 2.4, 8.5), b + Vector3(3.2, 2.0, 6.8), b + Vector3(0, 1.4, 0), 9.0, 46.0)

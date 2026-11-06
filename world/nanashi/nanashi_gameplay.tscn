@@ -34,7 +34,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.06, -32.6)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("6_portal")
-target_scene = "res://world/estate/warden_arena.tscn"
+target_scene = "res://world/estate/estate_gate.tscn"
 
 [node name="Shape" type="CollisionShape3D" parent="PathToEstate"]
 shape = SubResource("Shape_portal")
