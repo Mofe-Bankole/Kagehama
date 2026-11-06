@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/story_card.gd" id="1_card"]
+
+[node name="OpeningCard" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_card")
+lines = PackedStringArray("In Kagehama, the dead were rung away.", "Their names went with them. The tablets stayed blank.", "Seven years ago, the bell cracked, and the dead stopped leaving.", "", "Akitsune swore to guard this house. He was the first to run.", "Now his sword has begun to ring.")
+next_scene = "res://world/nanashi/nanashi_gameplay.tscn"
+cut_bell = true

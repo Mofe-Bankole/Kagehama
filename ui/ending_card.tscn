@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/story_card.gd" id="1_card"]
+
+[node name="EndingCard" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_card")
+lines = PackedStringArray("The bell is still cracked.", "In the bamboo of the Weeping Grove, families buried the dead they would not forget.", "In Nanashi Village, an old monk keeps a tablet with no name on it.", "", "And Yoin is still ringing.")
+title = "THE BELL THAT REMEMBERS"
+subtitle = "Vertical slice — thank you for playing."
+next_scene = "res://ui/main_menu.tscn"
+hold_time = 5.0
+final_toll = true

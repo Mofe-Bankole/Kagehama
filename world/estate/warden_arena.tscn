@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://world/estate/arena_mood.gd" id="7_mood"]
 [ext_resource type="PackedScene" path="res://assets/environment/japanese_shrine/GLTF/ShrineGrounds/SC_Shrine_Gnd_Lantern_Kasuga_2m.gltf" id="8_lantern"]
 [ext_resource type="Script" path="res://world/estate/warden_intro.gd" id="9_intro"]
+[ext_resource type="Script" path="res://world/estate/warden_echo.gd" id="10_echo"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_bell"]
 albedo_color = Color(0.3, 0.22, 0.14, 1)
@@ -134,3 +135,11 @@ bell = NodePath("../GreatBell")
 warden_mark = NodePath("../WardenMark")
 player_start = NodePath("../PlayerStart")
 player_mark = NodePath("../PlayerMark")
+
+[node name="WardenEcho" type="Node" parent="." node_paths=PackedStringArray("warden", "player", "camera", "bell", "courtyard")]
+script = ExtResource("10_echo")
+warden = NodePath("../BellWarden")
+player = NodePath("../Player")
+camera = NodePath("../CinematicCamera")
+bell = NodePath("../GreatBell")
+courtyard = NodePath("../Courtyard")

@@ -91,9 +91,13 @@ func _run() -> void:
 	await action(&"ui_up")
 	await action(&"ui_accept")
 	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 8000 and (current_scene == null or current_scene.scene_file_path != "res://world/nanashi/nanashi_gameplay.tscn"):
+	var saw_card := false
+	while Time.get_ticks_msec() - t0 < 40000 and (current_scene == null or current_scene.scene_file_path != "res://world/nanashi/nanashi_gameplay.tscn"):
+		if current_scene and current_scene.scene_file_path == "res://ui/opening_card.tscn":
+			saw_card = true
 		await process_frame
 	await f(10)
+	check("PLAY plays the opening card first", saw_card)
 	var scene := current_scene
 	check("PLAY enters the village", scene != null and scene.scene_file_path == "res://world/nanashi/nanashi_gameplay.tscn", scene.scene_file_path if scene else "none")
 	var player := scene.get_node_or_null("Player") as Player if scene else null

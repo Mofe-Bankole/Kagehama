@@ -5,7 +5,7 @@ extends Node3D
 ## Development: launch a scene directly to skip it, e.g.
 ##   godot --path . res://world/nanashi/nanashi_gameplay.tscn
 
-const GAME_SCENE := "res://world/nanashi/nanashi_gameplay.tscn"
+const GAME_SCENE := "res://ui/opening_card.tscn"
 const SERIF := preload("res://ui/fonts/ui_serif.tres")
 const SERIF_CAPS := preload("res://ui/fonts/ui_serif_caps.tres")
 const SERIF_LIGHT := preload("res://ui/fonts/ui_serif_light.tres")
