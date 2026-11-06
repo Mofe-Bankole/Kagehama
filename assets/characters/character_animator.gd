@@ -50,9 +50,16 @@ func _ready() -> void:
 	pose.runner = fighter.get_node(^"AttackRunner") as AttackRunner
 	pose.guard = guard
 	pose.posture = fighter.get_node(^"Posture") as Posture
-	guard.resolved.connect(func(_h: Hit, o: Guard.Outcome) -> void:
-		if o == Guard.Outcome.HIT:
-			pose.hit_weight = 1.0)
+	guard.resolved.connect(_on_guard_resolved)
+
+
+func _on_guard_resolved(_hit: Hit, outcome: Guard.Outcome) -> void:
+	if outcome == Guard.Outcome.HIT:
+		pose.hit_weight = 1.0
+	elif outcome == Guard.Outcome.DEFLECT:
+		pose.parry_kick = 1.0
+	elif outcome == Guard.Outcome.BLOCK:
+		pose.parry_kick = maxf(pose.parry_kick, 0.6)
 
 
 func _process(delta: float) -> void:

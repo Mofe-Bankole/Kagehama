@@ -1,7 +1,8 @@
 extends Node
 ## Global game state: checkpoint, settings, pause (M3/M7), and hit stop.
 
-const HIT_STOP_SCALE := 0.05
+## A heavy slow-down rather than a dead stop: reads as weight, not a stutter.
+const HIT_STOP_SCALE := 0.15
 
 ## Time scale restored after hit stop (tests run the game faster).
 var base_time_scale: float = 1.0

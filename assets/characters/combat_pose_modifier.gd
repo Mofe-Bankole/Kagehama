@@ -42,6 +42,9 @@ const READY := [Vector3(-0.35, -0.75, 0.55), Vector3(0.15, -0.25, 1.0)]
 const GUARD_POSE := [Vector3(-0.45, -0.2, 0.85), Vector3(1.0, 0.35, 0.25)]
 
 var _guard_w: float = 0.0
+## The jolt of a parried blade: set to 1 on a deflect (0.6 on a block) by
+## the animator and decays; the chest gives back and the guard lifts.
+var parry_kick: float = 0.0
 var _swing_w: float = 0.0
 var _broken_w: float = 0.0
 # Left arm blends between "free", "joins the grip" and an explicit pose, so
@@ -60,7 +63,12 @@ func _process_modification() -> void:
 	if sk == null or runner == null:
 		return
 	var delta := get_process_delta_time()
-	_guard_w = move_toward(_guard_w, 1.0 if guard.guarding else 0.0, delta * 10.0)
+	# Eased, not linear: most of the way up within 0.1 s, settling softly.
+	var guard_t := 1.0 if guard.guarding else 0.0
+	_guard_w = lerpf(_guard_w, guard_t, 1.0 - exp(-24.0 * delta))
+	if absf(_guard_w - guard_t) < 0.01:
+		_guard_w = guard_t
+	parry_kick = move_toward(parry_kick, 0.0, delta * 4.5)
 	_swing_w = move_toward(_swing_w, 1.0 if runner.is_running() else 0.0, delta * 14.0)
 	_broken_w = move_toward(_broken_w, 1.0 if posture.is_broken else 0.0, delta * 6.0)
 
@@ -81,12 +89,13 @@ func _process_modification() -> void:
 		_l_fore = _l_fore.lerp(pose.l_fore, follow)
 
 	# Torso.
-	var pitch: float = deg_to_rad(slump_deg + 28.0 * _broken_w - 18.0 * hit_weight) + float(pose.pitch) * _swing_w
+	var kick := ease(parry_kick, 0.6) * _guard_w
+	var pitch: float = deg_to_rad(slump_deg + 28.0 * _broken_w - 18.0 * hit_weight - 9.0 * kick) + float(pose.pitch) * _swing_w
 	pitch += deg_to_rad(40.0) * bow_forward + deg_to_rad(8.0) * caution * (1.0 - _swing_w)
 	var chest := sk.find_bone("Chest")
 	if chest >= 0:
 		var g := sk.get_bone_global_pose(chest)
-		g.basis = Basis(Vector3.UP, float(pose.twist) * _swing_w) * Basis(Vector3.RIGHT, pitch) * g.basis
+		g.basis = Basis(Vector3.UP, float(pose.twist) * _swing_w + deg_to_rad(12.0) * kick) * Basis(Vector3.RIGHT, pitch) * g.basis
 		sk.set_bone_global_pose(chest, g)
 	var head := sk.find_bone("Head")
 	if head >= 0 and (_broken_w > 0.0 or bow_forward > 0.0):
