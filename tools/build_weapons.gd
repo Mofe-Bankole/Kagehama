@@ -47,7 +47,14 @@ func _initialize() -> void:
 	quit()
 
 
+## Made from supplied models by tools/import_katanas.gd: never overwrite.
+const IMPORTED := ["katana", "katana_saya", "wasurene", "wasurene_saya", "retainer_katana"]
+
+
 func _save(n: String, mesh: ArrayMesh) -> void:
+	if n in IMPORTED:
+		print("%-12s skipped (imported by tools/import_katanas.gd)" % n)
+		return
 	var tris := 0
 	for s in mesh.get_surface_count():
 		tris += mesh.surface_get_array_index_len(s) / 3 if mesh.surface_get_array_index_len(s) > 0 else mesh.surface_get_array_len(s) / 3
