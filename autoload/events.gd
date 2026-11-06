@@ -14,6 +14,8 @@ signal gourd_refilled
 signal subtitle(speaker: String, text: String, seconds: float)
 ## A boss changed phase; the HUD shows the title.
 signal boss_phase_changed(phase: int, title: String, subtitle_text: String)
+## A centred title card (e.g. a named blade's name), shown like the phase card.
+signal title_card(title: String, subtitle_text: String)
 ## Scripted sequence: the player is locked and protected until it ends.
 signal cinematic_started
 signal cinematic_ended

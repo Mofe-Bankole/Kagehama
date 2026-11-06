@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://world/nanashi/tang_moment.gd" id="90_tang"]
 [ext_resource type="PackedScene" path="res://world/nanashi/nanashi_village.tscn" id="1_village"]
 [ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://actors/enemies/retainer/retainer.tscn" id="3_retainer"]
@@ -55,3 +56,8 @@ script = ExtResource("7_rest")
 
 [node name="Shape" type="CollisionShape3D" parent="RestTerraceShrine"]
 shape = SubResource("Shape_rest")
+
+[node name="TangMoment" type="Node" parent="." node_paths=PackedStringArray("player", "retainer")]
+script = ExtResource("90_tang")
+player = NodePath("../Player")
+retainer = NodePath("../Retainer")

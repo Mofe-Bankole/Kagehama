@@ -35,6 +35,7 @@ func _run() -> void:
 	var scene: Node = load("res://world/nanashi/nanashi_gameplay.tscn").instantiate()
 	root.add_child(scene)
 	current_scene = scene
+	scene.get_node("TangMoment").done = true  # covered by tang_test
 	var p: Player = scene.get_node("Player")
 	var e: EnemyBase = scene.get_node("Retainer")
 	e.process_mode = Node.PROCESS_MODE_DISABLED

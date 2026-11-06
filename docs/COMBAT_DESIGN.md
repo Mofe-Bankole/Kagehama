@@ -80,7 +80,7 @@ Two health bars. A bar falls when its HP runs out, or to a deathblow on a broken
 
 ## Story flow [Built]
 
-Main menu → **opening card** (NARRATIVE_SCRIPT §1, a distant bell cut short) → Nanashi Village → the estate → Warden intro → fight → phase 2 cinematic → the rite → prompt **Sheathe Yoin** beside the Warden → **Memory Echo: "The Night the Bell Cracked"** (§5: the courtyard loses its colour and the fog thickens; translucent figures of the Warden at the rope, Akitsune by the bell and a shrouded body on the veranda; the lord is only a voice; the toll is cut off halfway; then the present, with the Warden gone and Wasurene where it fell) → **ending card** (§6) → main menu. Cards and the Echo skip on a held E / A. The Echo's script is still **[Proposed]** in canon; it is built as written, pending sign-off.
+Main menu → **opening card** (NARRATIVE_SCRIPT §1, a distant bell cut short) → Nanashi Village → **tang moment** at first sight of the Retainer (§2: Yoin drawn in close-up, "The smith's name is gone. …Sayo.", the 余韻 title; the Retainer holds still) → the estate → Warden intro → fight → phase 2 cinematic → the rite → prompt **Sheathe Yoin** beside the Warden → **Memory Echo: "The Night the Bell Cracked"** (§5: the courtyard loses its colour and the fog thickens; translucent figures of the Warden at the rope, Akitsune by the bell and a shrouded body on the veranda; the lord is only a voice; the toll is cut off halfway; then the present, with the Warden gone and Wasurene where it fell) → **ending card** (§6) → main menu. Cards and the Echo skip on a held E / A. The Echo's script is still **[Proposed]** in canon; it is built as written, pending sign-off.
 
 ## Missing animation (needs Mixamo clips) [Proposed]
 

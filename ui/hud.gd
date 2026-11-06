@@ -218,6 +218,7 @@ func _ready() -> void:
 	var events := get_node(^"/root/Events")
 	events.subtitle.connect(_on_subtitle)
 	events.boss_phase_changed.connect(_on_phase_changed)
+	events.title_card.connect(func(title: String, sub: String) -> void: _on_phase_changed(0, title, sub))
 	events.screen_flash.connect(_on_flash)
 	events.cinematic_started.connect(func() -> void: _cinematic = true)
 	events.cinematic_ended.connect(func() -> void: _cinematic = false)
