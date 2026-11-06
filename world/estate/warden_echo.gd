@@ -8,7 +8,6 @@ extends Node
 
 const ENDING := "res://ui/ending_card.tscn"
 const PROMPT_RANGE := 3.2
-const SKIP_HOLD := 1.0
 
 @export var warden: BellWarden
 @export var player: Player
@@ -19,7 +18,7 @@ const SKIP_HOLD := 1.0
 var playing: bool = false
 var _prompt: Label3D
 var _armed: bool = false
-var _held: float = 0.0
+var _skip: SkipListener
 var _ghosts: Array[Node3D] = []
 var _ghost_mat: StandardMaterial3D
 var _cam_tween: Tween
@@ -28,6 +27,10 @@ var _leaving: bool = false
 
 func _ready() -> void:
 	add_to_group(&"warden_echo")
+	_skip = SkipListener.new()
+	add_child(_skip)
+	_skip.skipped.connect(_finish)
+	_skip.hint_changed.connect(func(t: String) -> void: get_node(^"/root/Events").cinematic_hint.emit(t))
 	_prompt = Label3D.new()
 	_prompt.text = "Sheathe Yoin\nE  /  A"
 	_prompt.font = preload("res://ui/fonts/ui_serif.tres")
@@ -49,11 +52,8 @@ func _arm() -> void:
 	_prompt.global_position = warden.global_position + Vector3.UP * 2.1
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if playing:
-		_held = _held + delta if Input.is_action_pressed(&"interact") else 0.0
-		if _held >= SKIP_HOLD:
-			_finish()
 		return
 	if not _armed:
 		return
@@ -71,7 +71,7 @@ func play() -> void:
 	_prompt.visible = false
 	var events := get_node(^"/root/Events")
 	events.cinematic_started.emit()
-	events.cinematic_hint.emit("Hold  E  /  A  to skip")
+	_skip.set_deferred(&"active", true)  # not on the press that started it
 	player.lock_on.release()
 	player.face_point(warden.global_position)
 

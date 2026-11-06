@@ -29,3 +29,4 @@ anim_player = NodePath("../Visual/RetainerVisual/AnimationPlayer")
 pose = NodePath("../Visual/RetainerVisual/Model/Samurai_metarig/GeneralSkeleton/CombatPose")
 fall_root = NodePath("../Visual")
 animate_death = false
+idle_clip = &"stance"

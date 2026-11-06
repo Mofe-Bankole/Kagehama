@@ -6,7 +6,6 @@ extends Control
 const SERIF_LIGHT := preload("res://ui/fonts/ui_serif_light.tres")
 const SERIF_CAPS := preload("res://ui/fonts/ui_serif_caps.tres")
 const TEXT := Color(0.88, 0.85, 0.78)
-const SKIP_HOLD := 0.8
 
 ## "" lines are paragraph gaps.
 @export var lines: PackedStringArray
@@ -20,7 +19,7 @@ const SKIP_HOLD := 0.8
 ## A full toll at the end (the ending).
 @export var final_toll: bool = false
 
-var _held: float = 0.0
+var _skip: SkipListener
 var _leaving: bool = false
 var _fade: ColorRect
 
@@ -56,26 +55,24 @@ func _ready() -> void:
 		if subtitle != "":
 			sub_label = _label(subtitle, SERIF_LIGHT, 20, Color(0.62, 0.6, 0.56))
 			col.add_child(sub_label)
-	var hint := _label("Hold  E  /  A  to skip", SERIF_LIGHT, 14, Color(0.42, 0.41, 0.4))
+	var hint := _label("", SERIF_LIGHT, 14, Color(0.42, 0.41, 0.4))
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	hint.position = Vector2(-260, -40)
 	hint.size = Vector2(230, 24)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.modulate.a = 1.0
 	add_child(hint)
+	_skip = SkipListener.new()
+	add_child(_skip)
+	_skip.hint_changed.connect(func(t: String) -> void: hint.text = t)
+	_skip.skipped.connect(_leave)
+	_skip.set_deferred(&"active", true)
 	_fade = ColorRect.new()
 	_fade.color = Color(0, 0, 0, 0)
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fade)
 	_play(labels, title_label, sub_label)
-
-
-func _process(delta: float) -> void:
-	var down := Input.is_action_pressed(&"interact") or Input.is_action_pressed(&"ui_accept")
-	_held = _held + delta if down else 0.0
-	if _held >= SKIP_HOLD:
-		_leave()
 
 
 func _play(labels: Array[Label], title_label: Label, sub_label: Label) -> void:

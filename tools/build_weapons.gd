@@ -17,22 +17,30 @@ var style: Dictionary = {}
 
 func _initialize() -> void:
 	style = {}
-	_save("katana", _sword(0.70, 0.032, 0.0072, 0.09, 0.26, true, Color(0.78, 0.8, 0.83), Color(0.95, 0.95, 0.92)))
+	# Blades are drawn ~30% over life size: the stylised, broad-shouldered
+	# characters made true-length swords read as short in play.
+	_save("katana", _sword(0.92, 0.036, 0.008, 0.11, 0.30, true, Color(0.78, 0.8, 0.83), Color(0.95, 0.95, 0.92)))
 	# Wasurene: forged from the bell's cracked lip. Bronze blade with a dark
 	# edge band, four-lobed (mokko) patinated tsuba, dark brown ito.
 	style = {"lobes": 4, "iron": Color(0.2, 0.24, 0.18), "habaki": Color(0.45, 0.33, 0.18),
 			"ito": Color(0.16, 0.1, 0.07), "same": Color(0.6, 0.55, 0.45)}
-	_save("wasurene", _sword(0.72, 0.034, 0.0078, 0.085, 0.27, true, Color(0.46, 0.35, 0.22), Color(0.24, 0.17, 0.1)))
+	_save("wasurene", _sword(0.98, 0.038, 0.0085, 0.1, 0.31, true, Color(0.46, 0.35, 0.22), Color(0.24, 0.17, 0.1)))
+	# The Corrupted Retainer's sword: his house's blade, neglected for seven
+	# years. Dull grey steel with a clouded hamon, a rusted iron tsuba,
+	# faded oxblood ito over yellowed same.
+	style = {"lobes": 0, "iron": Color(0.3, 0.2, 0.14), "habaki": Color(0.36, 0.3, 0.24),
+			"ito": Color(0.28, 0.08, 0.07), "same": Color(0.66, 0.6, 0.48)}
+	_save("retainer_katana", _sword(0.9, 0.036, 0.008, 0.12, 0.29, true, Color(0.52, 0.53, 0.52), Color(0.68, 0.68, 0.64)))
 	# Tanto: hira-zukuri (flat-ground, no ridge), almost straight, aikuchi
 	# mount (no guard), plain black-lacquered grip.
 	style = {"hira": true, "plain_grip": true, "ito": Color(0.05, 0.045, 0.045), "iron": Color(0.62, 0.6, 0.56)}
-	_save("tanto", _sword(0.24, 0.026, 0.0062, 0.004, 0.11, false, Color(0.8, 0.82, 0.85), Color(0.95, 0.95, 0.92)))
+	_save("tanto", _sword(0.3, 0.028, 0.0066, 0.004, 0.13, false, Color(0.8, 0.82, 0.85), Color(0.95, 0.95, 0.92)))
 	style = {}
-	_save("katana_saya", _saya(0.74, 0.036, 0.026, 0.06))
+	_save("katana_saya", _saya(0.96, 0.04, 0.028, 0.075))
 	style = {"trim": Color(0.45, 0.33, 0.18)}
-	_save("wasurene_saya", _saya(0.76, 0.038, 0.027, 0.055))
+	_save("wasurene_saya", _saya(1.02, 0.042, 0.029, 0.07))
 	style = {"trim": Color(0.62, 0.6, 0.56)}
-	_save("tanto_saya", _saya(0.26, 0.032, 0.02, 0.004))
+	_save("tanto_saya", _saya(0.32, 0.034, 0.021, 0.004))
 	style = {}
 	_save("yumi", _yumi())
 	_save("arrow", _arrow())

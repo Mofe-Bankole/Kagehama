@@ -115,6 +115,8 @@ func _physics_process(delta: float) -> void:
 			_brake()
 		Mode.TRANSITION, Mode.FINALE, Mode.INTRO:
 			_brake()
+			if state == Mode.INTRO and scripted_walk_to is Vector3:
+				_walk_toward(scripted_walk_to, delta)
 			_scripted_update(delta)
 		Mode.DEAD:
 			_brake()
@@ -374,6 +376,23 @@ func _on_active_started(_attack: AttackData) -> void:
 
 
 ## Per-frame update while in TRANSITION or FINALE.
+## A cinematic director's walk target while in Mode.INTRO (null: stand).
+var scripted_walk_to: Variant = null
+
+
+func _walk_toward(target: Vector3, delta: float) -> void:
+	var to := target - global_position
+	to.y = 0.0
+	if to.length() < 0.3:
+		scripted_walk_to = null
+		return
+	var dir := to.normalized()
+	velocity.x = dir.x * data.move_speed
+	velocity.z = dir.z * data.move_speed
+	var yaw := atan2(-dir.x, -dir.z)
+	rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-data.turn_speed * delta))
+
+
 func _scripted_update(_delta: float) -> void:
 	pass
 

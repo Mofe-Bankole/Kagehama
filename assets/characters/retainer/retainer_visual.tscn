@@ -1,10 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://assets/characters/weapon_mount.gd" id="20_mount"]
+[ext_resource type="ArrayMesh" path="res://assets/weapons/retainer_katana.tres" id="21_rk"]
 [ext_resource type="Script" path="res://assets/characters/character_skin.gd" id="1_skin"]
 [ext_resource type="PackedScene" path="res://assets/characters/lowpo_samurai/samurai.fbx" id="2_model"]
 [ext_resource type="Texture2D" path="res://assets/characters/retainer/retainer_palette.png" id="3_tex"]
 [ext_resource type="AnimationLibrary" path="res://assets/characters/akitsune/akitsune_anims.tres" id="4_anims"]
-[ext_resource type="PackedScene" path="res://assets/characters/lowpo_samurai/katana.fbx" id="5_katana"]
 [ext_resource type="Script" path="res://assets/characters/combat_pose_modifier.gd" id="6_pose"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_pole"]
@@ -62,14 +63,21 @@ root_node = NodePath("../Model")
 libraries = {
 &"": ExtResource("4_anims")
 }
-autoplay = &"idle"
+autoplay = &"stance"
 
 [node name="KatanaHand" type="BoneAttachment3D" parent="."]
 bone_name = "RightHand"
 use_external_skeleton = true
 external_skeleton = NodePath("../Model/Samurai_metarig/GeneralSkeleton")
 
-[node name="Katana" parent="KatanaHand" instance=ExtResource("5_katana")]
+[node name="Grip" type="Node3D" parent="KatanaHand"]
+script = ExtResource("20_mount")
+offset = Vector3(-0.085, -0.01, 0.13)
+y_axis = Vector3(0, 0, 1)
+z_axis = Vector3(0, -1, 0)
+
+[node name="Katana" type="MeshInstance3D" parent="KatanaHand/Grip"]
+mesh = ExtResource("21_rk")
 
 [node name="Back" type="BoneAttachment3D" parent="."]
 bone_name = "UpperChest"

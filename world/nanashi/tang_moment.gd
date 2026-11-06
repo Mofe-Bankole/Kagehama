@@ -5,16 +5,15 @@ extends Node
 ## The Retainer holds still while it plays. Hold E / A to skip.
 
 const TRIGGER_RANGE := 16.0
-const SKIP_HOLD := 0.8
 
 @export var player: Player
-@export var retainer: Node3D
+@export var retainer: EnemyBase
 
 var done: bool = false
 var playing: bool = false
 var _camera: Camera3D
 var _cam_tween: Tween
-var _held: float = 0.0
+var _skip: SkipListener
 var _seq: int = 0
 
 
@@ -22,13 +21,14 @@ func _ready() -> void:
 	add_to_group(&"tang_moment")
 	_camera = Camera3D.new()
 	add_child(_camera)
+	_skip = SkipListener.new()
+	add_child(_skip)
+	_skip.skipped.connect(_finish)
+	_skip.hint_changed.connect(func(t: String) -> void: get_node(^"/root/Events").cinematic_hint.emit(t))
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if playing:
-		_held = _held + delta if Input.is_action_pressed(&"interact") else 0.0
-		if _held >= SKIP_HOLD:
-			_finish()
 		return
 	if done or not is_instance_valid(retainer) or player.health.is_dead:
 		return
@@ -42,9 +42,15 @@ func play() -> void:
 	_seq += 1
 	var id := _seq
 	var events := get_node(^"/root/Events")
-	retainer.process_mode = Node.PROCESS_MODE_DISABLED
+	# He has seen Akitsune too: he comes on at a walk and stops at the
+	# edge of striking distance, untouchable until the cinematic ends.
+	retainer.state = EnemyBase.Mode.INTRO
+	retainer.guard.invulnerable = true
+	var toward := player.global_position - retainer.global_position
+	toward.y = 0.0
+	retainer.scripted_walk_to = retainer.global_position + toward.normalized() * maxf(toward.length() - 6.5, 0.0)
 	events.cinematic_started.emit()
-	events.cinematic_hint.emit("Hold  E  /  A  to skip")
+	_skip.active = true
 	player.face_point(retainer.global_position)
 	var carrier: Node = player.get_node(^"Visual/Akitsune/SwordCarrier")
 	var sword := carrier.get(&"sword") as Node3D
@@ -95,10 +101,12 @@ func _finish() -> void:
 	carrier.set_drawn(true, false)
 	_camera.current = false
 	player.camera_rig.get_camera().current = true
-	if is_instance_valid(retainer):
-		retainer.process_mode = Node.PROCESS_MODE_INHERIT
+	if is_instance_valid(retainer) and retainer.state == EnemyBase.Mode.INTRO:
+		retainer.scripted_walk_to = null
+		retainer.guard.invulnerable = false
+		retainer.call(&"_enter_circle")
 	var events := get_node(^"/root/Events")
-	events.cinematic_hint.emit("")
+	_skip.active = false
 	events.cinematic_ended.emit()
 
 

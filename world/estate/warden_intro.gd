@@ -5,9 +5,6 @@ extends Node
 ## before the Warden is seen, the Warden beneath the bell "not turning".
 ## E / gamepad A skips to the end state (both blades drawn, AI started).
 
-const SKIP_HINT := "Hold  E  /  A  to skip"
-## Seconds the skip button must be held (a tap never skips).
-const SKIP_HOLD := 0.8
 
 @export var warden: BellWarden
 @export var player: Player
@@ -22,23 +19,17 @@ var playing: bool = false
 var _seq: int = 0
 var _cam_tween: Tween
 var _bell_tween: Tween
-var _skip_held: float = 0.0
+var _skip: SkipListener
 
 
 func _ready() -> void:
 	add_to_group(&"warden_intro")
+	_skip = SkipListener.new()
+	add_child(_skip)
+	_skip.skipped.connect(skip)
+	_skip.hint_changed.connect(func(t: String) -> void: get_node(^"/root/Events").cinematic_hint.emit(t))
 	get_node(^"/root/Events").player_respawned.connect(func() -> void: play.call_deferred())
 	play.call_deferred()
-
-
-func _process(delta: float) -> void:
-	if not playing:
-		_skip_held = 0.0
-		return
-	_skip_held = _skip_held + delta if Input.is_action_pressed(&"interact") else 0.0
-	if _skip_held >= SKIP_HOLD:
-		_skip_held = 0.0
-		skip()
 
 
 func play() -> void:
@@ -52,7 +43,7 @@ func play() -> void:
 	player.global_transform = player_start.global_transform
 	player.velocity = Vector3.ZERO
 	events.cinematic_started.emit()
-	events.cinematic_hint.emit(SKIP_HINT)
+	_skip.active = true
 	var carrier: Node = player.get_node(^"Visual/Akitsune/SwordCarrier")
 	carrier.set_drawn(false, false)
 	camera.current = true
@@ -153,7 +144,7 @@ func _finish() -> void:
 	player.camera_rig.get_camera().current = true
 	player.lock_on.release()
 	var events := get_node(^"/root/Events")
-	events.cinematic_hint.emit("")
+	_skip.active = false
 	events.cinematic_ended.emit()
 	warden.end_intro()
 

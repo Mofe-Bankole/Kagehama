@@ -38,14 +38,15 @@ func _run() -> void:
 	current_scene = scene
 	await f(10)
 	var p: Player = scene.get_node("Player")
-	var r: Node3D = scene.get_node("Retainer")
+	var r: EnemyBase = scene.get_node("Retainer")
 	var tang: Node = scene.get_node("TangMoment")
 	var carrier: Node = p.get_node("Visual/Akitsune/SwordCarrier")
 	check("not on arrival", not tang.playing and not tang.done)
 	p.global_position = r.global_position + Vector3(0, 0, 15.5)
 	await f(5)
 	check("plays on first sight of the Retainer", tang.playing and p.get_state_name() == &"Cinematic")
-	check("the Retainer holds still", r.process_mode == Node.PROCESS_MODE_DISABLED)
+	var r0 := r.global_position
+	check("the Retainer is untouchable while it plays", r.state == EnemyBase.Mode.INTRO and r.guard.invulnerable and not r.is_targetable())
 	var shots := OS.get_environment("SHOTS") != ""
 	var marks := [1.0, 2.6, 4.2, 6.0, 8.6]
 	var t0 := Time.get_ticks_msec()
@@ -55,10 +56,11 @@ func _run() -> void:
 		if shots and k < marks.size() and (Time.get_ticks_msec() - t0) / 1000.0 >= marks[k]:
 			root.get_viewport().get_texture().get_image().save_png(OS.get_environment("SHOT_DIR") + "/tang_%d.png" % k)
 			k += 1
+	check("he walked toward Akitsune and stopped short", r.global_position.distance_to(r0) > 4.0 and r.global_position.distance_to(p.global_position) > 5.0, "moved %.1f, now %.1f m away" % [r.global_position.distance_to(r0), r.global_position.distance_to(p.global_position)])
 	check("canon lines", subs == ["The smith's name is gone.", "…Sayo."], str(subs))
 	check("Yoin's title card", cards.size() == 1 and cards[0].begins_with("余韻"), str(cards))
 	await f(5)
-	check("then control returns, Yoin drawn, the Retainer moves", not tang.playing and p.get_state_name() != &"Cinematic" and carrier.drawn and r.process_mode == Node.PROCESS_MODE_INHERIT and p.camera_rig.get_camera().current)
+	check("then control returns, Yoin drawn, the Retainer moves", not tang.playing and p.get_state_name() != &"Cinematic" and carrier.drawn and r.state != EnemyBase.Mode.INTRO and not r.guard.invulnerable and p.camera_rig.get_camera().current)
 	p.global_position = r.global_position + Vector3(0, 0, 30)
 	await f(5)
 	p.global_position = r.global_position + Vector3(0, 0, 15)

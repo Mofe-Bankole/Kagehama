@@ -98,14 +98,14 @@ func _run() -> void:
 	await f(3)
 	check("after the player dies it plays again, from The Guardian", starts == 2 and intro.playing and phase2 and w.phase == 1 and w.bars_left == 2 and w.state == EnemyBase.Mode.INTRO, "starts %d phase %d" % [starts, w.phase])
 
-	# A tap never skips; holding E does.
+	# One press only asks; a second press skips.
 	await secs(1.0)
 	await press_interact(0.15)
 	await f(5)
-	check("a tap of E does not skip", intro.playing)
-	await press_interact()
+	check("one press of E does not skip (asks to confirm)", intro.playing)
+	await press_interact(0.15)
 	await f(5)
-	check("holding E skips it", not intro.playing and ends == 2)
+	check("a second press skips it", not intro.playing and ends == 2)
 	check("after a skip: both blades drawn, positions set", carrier.drawn and arms.current_set == &"katana" and p.global_position.distance_to(scene.get_node("PlayerMark").global_position) < 0.5)
 	await f(30)
 	check("after a skip the Warden fights and can be hurt", w.state != EnemyBase.Mode.INTRO and w._engaged and w.is_targetable() and w.health.hp == w.health.max_hp)
