@@ -17,3 +17,4 @@ lunge_distance = 0.6
 undeflectable = false
 is_grab = false
 swing_direction = -1
+pose = &"sweep"

@@ -43,6 +43,7 @@ var _fall_tween: Tween
 var _calm: float = 0.0
 var _last_attack: AttackData
 var _last_phase: int = -1
+var _moving: bool = false
 
 
 func _ready() -> void:
@@ -71,6 +72,7 @@ func _process(delta: float) -> void:
 		_enter(state)
 	_update_carrier(state, in_combat, delta)
 	_update_heal(state)
+	_update_motion()
 	var speed := Vector2(fighter.velocity.x, fighter.velocity.z).length()
 	if state == &"cinematic":
 		state = &"idle"
@@ -88,6 +90,65 @@ func _process(delta: float) -> void:
 		_play(&"stance" if combat else idle_clip, 1.0)
 	var cautious := not combat and speed > 0.15 and speed < slow_threshold
 	pose.caution = move_toward(pose.caution, 1.0 if cautious else 0.0, delta * 3.0)
+
+
+## The white arc a cut leaves: [height, tilt about the facing (deg), radius, sweep (deg)].
+const CRESCENTS := {
+	&"iai": [1.15, -12.0, 3.0, 150.0],
+	&"swing": [1.25, 38.0, 1.5, 150.0],
+	&"sweep": [0.55, 4.0, 1.7, 170.0],
+	&"rising": [1.1, 72.0, 1.5, 160.0],
+	&"spin": [0.95, 0.0, 1.7, 360.0],
+	&"slam": [1.0, 90.0, 1.7, 150.0],
+	&"overhead": [1.2, 90.0, 1.5, 140.0],
+	&"thrust": [1.15, 0.0, 2.2, 22.0],
+}
+
+
+func _crescent(attack: AttackData) -> void:
+	var c: Array = CRESCENTS.get(attack.pose, CRESCENTS[&"swing"])
+	var xf := fighter.global_transform
+	xf.origin += Vector3.UP * float(c[0])
+	var tilt := deg_to_rad(float(c[1])) * (float(attack.swing_direction) if attack.pose == &"swing" else 1.0)
+	xf.basis = xf.basis.rotated(xf.basis.z.normalized(), tilt)
+	var color := Color(0.8, 0.9, 1.0, 0.9) if attack.pose == &"iai" else Color(0.95, 0.95, 0.92, 0.8)
+	CombatFx.arc(fighter.get_tree().current_scene, xf, color, float(c[2]), float(c[3]))
+	if attack.pose == &"slam":
+		CombatFx.spark(fighter.get_tree().current_scene, fighter.global_position + Vector3.UP * 0.1 - fighter.global_basis.z * 1.2, Color(0.75, 0.72, 0.66), 2.6)
+		var rig: Variant = fighter.get(&"camera_rig")
+		if rig:
+			rig.call(&"shake", 0.18)
+
+
+## Whole-body motion some cuts need (the model only; hitboxes don't move):
+## the spin turns the body a full circle, the slam leaps and lands.
+func _update_motion() -> void:
+	if fall_root == null or _state == &"dead" or (_fall_tween and _fall_tween.is_running()):
+		return
+	var yaw := 0.0
+	var hop := 0.0
+	var r := pose.runner
+	if r.is_running():
+		var p := r.phase_progress()
+		match r.attack.pose:
+			&"spin":
+				match r.phase:
+					AttackRunner.Phase.STARTUP:
+						yaw = 0.5 * ease(p, 2.0)
+					AttackRunner.Phase.ACTIVE:
+						yaw = 0.5 - TAU * ease(p, 0.6)
+					AttackRunner.Phase.RECOVERY:
+						yaw = 0.5 * (1.0 - p) - TAU
+			&"slam":
+				match r.phase:
+					AttackRunner.Phase.STARTUP:
+						hop = 0.8 * sin(p * PI * 0.5)
+					AttackRunner.Phase.ACTIVE:
+						hop = 0.8 * (1.0 - p) * (1.0 - p)
+	if yaw != 0.0 or hop != 0.0 or _moving:
+		fall_root.rotation.y = yaw
+		fall_root.position.y = hop
+		_moving = yaw != 0.0 or hop != 0.0
 
 
 ## Drinking from the gourd: reach to the hip, raise to the lips, return.
@@ -115,15 +176,13 @@ func _update_carrier(state: StringName, in_combat: bool, delta: float) -> void:
 		carrier.set_drawn(true)
 	elif _calm > sheathe_delay and carrier.drawn:
 		carrier.set_drawn(false)
-	# The iai cut flashes a crescent along its reach as it goes active.
+	# Each of the player's cuts leaves a crescent in the shape of its swing
+	# (enemies don't, so their wind-up tells stay the clearest thing on screen).
 	var phase := pose.runner.phase
 	if phase != _last_phase:
 		_last_phase = phase
-		if phase == AttackRunner.Phase.ACTIVE and pose.runner.attack.pose == &"iai":
-			var xf := fighter.global_transform
-			xf.origin += Vector3.UP * 1.15
-			xf.basis = xf.basis.rotated(xf.basis.z.normalized(), deg_to_rad(-12))
-			CombatFx.arc(fighter.get_tree().current_scene, xf, Color(0.8, 0.9, 1.0, 0.9), 3.0)
+		if phase == AttackRunner.Phase.ACTIVE and (pose.runner.attack.pose == &"iai" or fighter is Player):
+			_crescent(pose.runner.attack)
 	# Iai techniques snap the blade home and draw it on the cut.
 	var attack := pose.runner.attack if pose.runner.is_running() else null
 	# No swing with a sheathed blade: an attack completes any draw at once.

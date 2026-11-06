@@ -45,6 +45,10 @@ const RECOIL_TIME := 0.45
 @export var shadow_step: AttackData = preload("res://combat/data/player_shadow_step.tres")
 ## Heavy while Yoin rings: iai cut that releases the ring at 1.5x bonus.
 @export var answering_cut: AttackData = preload("res://combat/data/player_answering_cut.tres")
+## Attack while running: a low lunging sweep.
+@export var running_slash: AttackData = preload("res://combat/data/player_running_slash.tres")
+## Heavy while running: a leap into a vertical crescent.
+@export var falling_crescent: AttackData = preload("res://combat/data/player_falling_crescent.tres")
 
 @export_group("Gourd")
 ## Omiki gourd [Proposed name]: one heal item, three charges (canon).
@@ -241,6 +245,8 @@ func pick_action_state() -> StringName:
 	if consume(&"attack"):
 		if clock - last_dodge_end <= SHADOW_STEP_GRACE:
 			pending_attack = shadow_step
+		elif is_running():
+			pending_attack = running_slash
 		return &"Attack"
 	return &""
 
@@ -271,8 +277,18 @@ func refill_gourd() -> bool:
 func queue_heavy() -> bool:
 	if not consume(&"heavy_attack"):
 		return false
-	pending_attack = answering_cut if is_ringing() else bell_strike
+	if is_ringing():
+		pending_attack = answering_cut
+	elif is_running():
+		pending_attack = falling_crescent
+	else:
+		pending_attack = bell_strike
 	return true
+
+
+## Running flat out (the run input held and moving at speed).
+func is_running() -> bool:
+	return get_move_mode() == &"run" and Vector2(velocity.x, velocity.z).length() > 3.0
 
 
 func is_ringing() -> bool:

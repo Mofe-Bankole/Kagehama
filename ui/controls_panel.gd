@@ -31,6 +31,7 @@ const TIPS := [
 	"Deflect the moment the blade glints. Yoin rings after a perfect deflect: strike while it rings.",
 	"Blue glow, rising whistle: a thrust. Dodge into it to counter.   Red pulse: undeflectable, dodge away.",
 	"Attack during a dodge: Shadow Step.   Heavy attack while Yoin rings: Answering Cut.",
+	"Attack while running: Running Slash.   Heavy attack while running: Falling Crescent.",
 ]
 
 var _back: Button

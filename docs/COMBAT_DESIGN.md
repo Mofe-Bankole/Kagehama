@@ -22,11 +22,15 @@
 
 | Technique | Input | Role |
 | --- | --- | --- |
-| Three Strokes | Attack | Pressure; ends in a heavy |
-| **Kanetsuki — Bell Strike** | Heavy (R / mouse 4 / R2) | Committed overhead; landing it restores 25 of your own posture |
+| Three Strokes | Attack | Pressure; ends in a heavy. Shapes: a high diagonal, a low sweep, a spinning slash (the body turns a full circle) |
+| **Running Slash** | Attack while running | A low lunging sweep (2.4 m) to close distance |
+| **Falling Crescent** | Heavy while running | A leap into a vertical crescent slam; Bell Strike damage, no posture restore |
+| **Kanetsuki — Bell Strike** | Heavy (R / mouse 4 / R2) | Committed leaping overhead slam; landing it restores 25 of your own posture |
 | **Kagefumi — Shadow Step** | Attack during or just after a dodge | 3.6 m lunging thrust; answers archers and retreat |
 | **Fumikomi — Step-In** | Dodge toward a thrust | `COUNTER`: the thrust's posture value + 20 to the attacker, a long recoil, and Yoin rings |
 | **Kotae-giri — Answering Cut** | Heavy while Yoin rings | Iai: 1.8× reach, can't be deflected, releases the ring at **1.5×** |
+
+Every one of Akitsune's cuts leaves a white crescent in the shape of its swing (after the developer's attack-sheet reference); the finisher is a rising crescent. Enemies leave none, so their tells stay clearest. Body turns and leaps move the model only: hit timing stays in `AttackData`.
 
 **Yoin** is unchanged: a 1.2 s ring, ×1 bonus on the next strike, and the same cancel and Silenced rules. The Answering Cut's 1.5× is the only exception. It was 2× at first, but in testing that deleted boss bars in seconds.
 

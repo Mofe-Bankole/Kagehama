@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/data/attack_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Falling Crescent"
+startup = 0.4
+active = 0.12
+recovery = 0.55
+chain_from = 9.0
+cancel_from = 0.75
+damage = 28
+posture_damage = 30
+hit_stun = 0.5
+lunge_distance = 2.8
+pose = &"slam"

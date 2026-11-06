@@ -158,6 +158,22 @@ func _attack_pose() -> Dictionary:
 		&"thrust":
 			wind = {"r_up": Vector3(-0.45, -0.25, -0.6), "r_fore": Vector3(0.1, -0.05, 1.0), "twist": -0.45, "pitch": 0.0}
 			strike = {"r_up": Vector3(-0.12, 0.02, 1.0), "r_fore": Vector3(0.0, 0.0, 1.0), "twist": 0.25, "pitch": 0.25}
+		&"sweep":
+			# Low and flat: the blade held back at the hip, cut across the knees.
+			wind = {"r_up": Vector3(0.6 * d, -0.45, -0.45), "r_fore": Vector3(0.8 * d, -0.4, 0.15), "twist": 0.7 * d, "pitch": 0.3}
+			strike = {"r_up": Vector3(-0.55 * d, -0.42, 0.72), "r_fore": Vector3(-0.72 * d, -0.45, 0.5), "twist": -0.75 * d, "pitch": 0.42}
+		&"rising":
+			# From low behind the hip up through the target.
+			wind = {"r_up": Vector3(0.35, -0.85, -0.35), "r_fore": Vector3(0.3, -0.9, 0.2), "twist": 0.45, "pitch": 0.35}
+			strike = {"r_up": Vector3(-0.2, 0.9, 0.35), "r_fore": Vector3(-0.1, 0.85, 0.5), "twist": -0.35, "pitch": -0.25}
+		&"spin":
+			# Arm drawn across the chest, then flung wide as the body turns.
+			wind = {"r_up": Vector3(-0.7, 0.1, 0.5), "r_fore": Vector3(-0.8, 0.0, 0.45), "twist": -0.8, "pitch": 0.1}
+			strike = {"r_up": Vector3(0.95, 0.05, 0.3), "r_fore": Vector3(1.0, 0.0, 0.1), "twist": 0.25, "pitch": 0.15}
+		&"slam":
+			# Both arms high at the top of the leap, driven down on landing.
+			wind = {"r_up": Vector3(-0.1, 0.98, -0.2), "r_fore": Vector3(0.0, 0.8, -0.6), "twist": 0.0, "pitch": -0.25}
+			strike = {"r_up": Vector3(-0.1, -0.6, 0.8), "r_fore": Vector3(0.0, -0.75, 0.65), "twist": 0.0, "pitch": 0.55}
 		&"iai":
 			wind = {"r_up": Vector3(0.3, -0.75, 0.45), "r_fore": Vector3(0.85, -0.35, 0.05), "twist": 0.45, "pitch": 0.1}
 			strike = {"r_up": Vector3(-0.85, 0.05, 0.55), "r_fore": Vector3(-0.75, 0.05, 0.65), "twist": -0.55, "pitch": 0.15}

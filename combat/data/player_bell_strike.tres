@@ -14,5 +14,5 @@ damage = 28
 posture_damage = 30
 hit_stun = 0.5
 lunge_distance = 0.9
-pose = &"overhead"
+pose = &"slam"
 self_posture_restore = 25.0
