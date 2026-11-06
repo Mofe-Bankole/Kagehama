@@ -4,7 +4,7 @@ extends MultiMeshInstance3D
 
 @export var area: Rect2 = Rect2(-16, -10, 32, 20)
 @export var height: float = 0.0
-@export var count: int = 3000
+@export var count: int = 2200
 @export var seed_value: int = 7
 ## Path centre-lines as XZ points; tufts stay off them.
 @export var paths: Array[PackedVector2Array] = []
