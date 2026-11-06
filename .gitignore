@@ -10,3 +10,6 @@ build/
 
 # Third-party source archives (licences forbid redistributing the files)
 Game Assets/
+
+# Raw third-party character and katana packs (imported copies live in assets/)
+Characters and Katanas/
