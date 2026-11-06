@@ -1,6 +1,6 @@
 extends Node3D
-## Main menu: the village at dusk behind a restrained title, exactly two
-## options (PLAY, CREDITS). Keyboard, mouse and gamepad through ui_* actions.
+## Main menu: the village at dusk behind a restrained title; PLAY,
+## CONTROLS, CREDITS. Keyboard, mouse and gamepad through ui_* actions.
 ## PLAY fades to the village; CREDITS shows the credits roll.
 ## Development: launch a scene directly to skip it, e.g.
 ##   godot --path . res://world/nanashi/nanashi_gameplay.tscn
@@ -20,6 +20,8 @@ var _menu: Control
 var _credits: Control
 var _play: Button
 var _credits_button: Button
+var _controls_button: Button
+var _controls: ControlsPanel
 var _back: Button
 var _fade: ColorRect
 var _wind: AudioStreamPlayer
@@ -63,6 +65,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _controls.visible:
+		return
 	if _credits.visible and event.is_action_pressed(&"ui_cancel"):
 		_show_credits(false)
 		get_viewport().set_input_as_handled()
@@ -73,6 +77,7 @@ func _on_play() -> void:
 		return
 	_leaving = true
 	_play.disabled = true
+	_controls_button.disabled = true
 	_credits_button.disabled = true
 	CombatFx.play(self, &"draw", -8.0)
 	var t := create_tween().set_parallel()
@@ -134,16 +139,23 @@ func _build_ui() -> void:
 	_menu.add_child(gap)
 	_play = _option("PLAY")
 	_play.pressed.connect(_on_play)
+	_controls_button = _option("CONTROLS")
 	_credits_button = _option("CREDITS")
 	_credits_button.pressed.connect(_show_credits.bind(true))
-	_play.focus_neighbor_bottom = _play.get_path_to(_credits_button)
-	_credits_button.focus_neighbor_top = _credits_button.get_path_to(_play)
 	_play.focus_neighbor_top = _play.get_path_to(_credits_button)
 	_credits_button.focus_neighbor_bottom = _credits_button.get_path_to(_play)
+	_controls = ControlsPanel.new()
+	_controls_button.pressed.connect(func() -> void:
+		_menu.visible = false
+		_controls.open())
+	_controls.closed.connect(func() -> void:
+		_menu.visible = true
+		_controls_button.grab_focus())
 
 	_credits = _build_credits()
 	_credits.visible = false
 	root.add_child(_credits)
+	root.add_child(_controls)
 
 	_fade = ColorRect.new()
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)

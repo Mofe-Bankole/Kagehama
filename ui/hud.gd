@@ -105,6 +105,7 @@ var _cine_hint: Label
 
 
 func _ready() -> void:
+	add_child(PauseMenu.new())
 	# Player, bottom-left.
 	_player_block = Control.new()
 	_player_block.position = Vector2(44, 628)
