@@ -40,6 +40,14 @@ var bow_forward: float = 0.0
 # Key poses: [right upper, right fore, left upper, left fore] (null = keep).
 const READY := [Vector3(-0.35, -0.75, 0.55), Vector3(0.15, -0.25, 1.0)]
 const GUARD_POSE := [Vector3(-0.45, -0.2, 0.85), Vector3(1.0, 0.35, 0.25)]
+## Head block: where the sword hand sits, relative to the Head bone, as a
+## fraction of the arm's length (right of centre, face height, out front),
+## and which way the blade and its edge point. The blade lies flat across the
+## face, tip to the left, edge up to meet the cut, well clear of the body.
+const GUARD_HAND := Vector3(-0.3, 0.3, 0.95)
+const GUARD_BLADE := Vector3(1.0, 0.06, 0.22)
+const GUARD_EDGE := Vector3(0.0, 1.0, 0.3)
+const GUARD_ELBOW_POLE := Vector3(-1.0, -0.7, -0.2)
 
 var _guard_w: float = 0.0
 ## The jolt of a parried blade: set to 1 on a deflect (0.6 on a block) by
@@ -110,6 +118,9 @@ func _process_modification() -> void:
 	if arm_w > 0.001:
 		_aim(sk, "RightUpperArm", "RightLowerArm", r_up, arm_w)
 		_aim(sk, "RightLowerArm", "RightHand", r_fore, arm_w)
+		var gw := _guard_w * (1.0 - _swing_w) * arm_w
+		if gw > 0.001:
+			_head_block(sk, gw, kick)
 		if _explicit_w > 0.0:
 			_aim(sk, "LeftUpperArm", "LeftLowerArm", _l_up, arm_w * _explicit_w)
 			_aim(sk, "LeftLowerArm", "LeftHand", _l_fore, arm_w * _explicit_w)
@@ -228,6 +239,57 @@ func _attack_pose() -> Dictionary:
 		else:
 			result[key] = lerpf(a0, a1, w)
 	return result
+
+
+## Places the sword hand in front of the face and turns it so the blade
+## lies horizontal across the face (two-bone reach plus a hand orientation).
+## Weapon mounts are defined at the hand's rest pose in character space
+## (blade +Z, edge -Y), so the hand's rotation away from rest is exactly the
+## blade's rotation away from pointing forward.
+func _head_block(sk: Skeleton3D, w: float, kick: float) -> void:
+	var head := sk.find_bone("Head")
+	var up := sk.find_bone("RightUpperArm")
+	var lo := sk.find_bone("RightLowerArm")
+	var hand := sk.find_bone("RightHand")
+	if head < 0 or up < 0 or lo < 0 or hand < 0:
+		return
+	var a := sk.get_bone_global_pose(up).origin
+	var l1 := a.distance_to(sk.get_bone_global_pose(lo).origin)
+	var l2 := sk.get_bone_global_pose(lo).origin.distance_to(sk.get_bone_global_pose(hand).origin)
+	var reach := l1 + l2
+	var target := sk.get_bone_global_pose(head).origin + GUARD_HAND * reach + Vector3(0, 0.12 * reach * kick, 0)
+	_reach(sk, "RightUpperArm", "RightLowerArm", "RightHand", target, GUARD_ELBOW_POLE, w)
+	var z := GUARD_BLADE.normalized()
+	var y := -(GUARD_EDGE - z * GUARD_EDGE.dot(z)).normalized()
+	var rot := Basis(y.cross(z), y, z)
+	var g := sk.get_bone_global_pose(hand)
+	var rest := sk.get_bone_global_rest(hand).basis
+	var want := rot * rest
+	var scale := g.basis.get_scale()
+	var q := g.basis.get_rotation_quaternion().slerp(want.get_rotation_quaternion(), clampf(w, 0.0, 1.0))
+	g.basis = Basis(q).scaled_local(scale)
+	sk.set_bone_global_pose(hand, g)
+
+
+## Two-bone reach: bends the limb at the joint (towards pole) so its end
+## lands on target, as far as the limb's length allows.
+func _reach(sk: Skeleton3D, upper: String, lower: String, end: String, target: Vector3, pole: Vector3, w: float) -> void:
+	var u := sk.find_bone(upper)
+	var l := sk.find_bone(lower)
+	var e := sk.find_bone(end)
+	var a := sk.get_bone_global_pose(u).origin
+	var b := sk.get_bone_global_pose(l).origin
+	var c := sk.get_bone_global_pose(e).origin
+	var l1 := a.distance_to(b)
+	var l2 := b.distance_to(c)
+	var to := target - a
+	var d := clampf(to.length(), absf(l1 - l2) + 0.001, l1 + l2 - 0.001)
+	var dir := to.normalized()
+	var cos_a := clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0)
+	var bend := (pole - dir * pole.dot(dir)).normalized()
+	var elbow := a + dir * l1 * cos_a + bend * l1 * sqrt(1.0 - cos_a * cos_a)
+	_aim(sk, upper, lower, elbow - a, w)
+	_aim(sk, lower, end, a + dir * d - sk.get_bone_global_pose(l).origin, w)
 
 
 func _join_grip(sk: Skeleton3D, weight: float) -> void:
